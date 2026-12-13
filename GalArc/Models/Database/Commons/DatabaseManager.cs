@@ -9,10 +9,7 @@ namespace GalArc.Models.Database.Commons;
 
 internal static class DatabaseManager
 {
-    public static readonly string DefaultPath = Path.Combine(
-        Environment.CurrentDirectory,
-        "Database"
-    );
+    public static readonly string DefaultPath = Path.Combine(AppContext.BaseDirectory, "Database");
 
     public static T LoadScheme<T>(JsonTypeInfo<T> typeInfo)
         where T : ArcScheme
