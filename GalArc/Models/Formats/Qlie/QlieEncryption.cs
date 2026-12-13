@@ -1,8 +1,8 @@
-using GalArc.Models.Utils;
 using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Qlie;
 
@@ -108,7 +108,7 @@ internal abstract class QlieEncryption
     /// </summary>
     public static byte[] Decompress(byte[] input)
     {
-        if (input.Length < 8 || BitConverter.ToUInt32(input, 0) != 0xFF435031)  // "1PC\xFF"
+        if (input.Length < 8 || BitConverter.ToUInt32(input, 0) != 0xFF435031) // "1PC\xFF"
         {
             return input;
         }
@@ -121,7 +121,7 @@ internal abstract class QlieEncryption
         int dst = 0;
         while (src < input.Length)
         {
-            for (uint i = 0; i < 256;)
+            for (uint i = 0; i < 256; )
             {
                 uint c = input[src++];
                 if (c > 127)
@@ -198,7 +198,10 @@ internal abstract class QlieEncryption
             "1.0" => new Encryption10(),
             "2.0" => new Encryption20(),
             "3.1" => new Encryption31(),
-            _ => throw new ArgumentException("Unknown or not implemented version.", nameof(version)),
+            _ => throw new ArgumentException(
+                "Unknown or not implemented version.",
+                nameof(version)
+            ),
         };
     }
 }
@@ -209,7 +212,7 @@ internal class Encryption10 : QlieEncryption
 
     public override string DecryptName(byte[] name, int name_length, int hash)
     {
-        const uint key = 0xFA;        // 0xC4 ^ 0x3E
+        const uint key = 0xFA; // 0xC4 ^ 0x3E
         for (int i = 1; i <= name_length; i++)
         {
             name[i - 1] ^= (byte)((key ^ i) + i);
@@ -243,7 +246,7 @@ internal class Encryption20 : Encryption10
 
     public override string DecryptName(byte[] name, int name_length, int hash)
     {
-        uint key = 0xFA + (uint)name_length;        // 0xC4 ^ 0x3E
+        uint key = 0xFA + (uint)name_length; // 0xC4 ^ 0x3E
         for (int i = 1; i <= name_length; i++)
         {
             name[i - 1] ^= (byte)((key ^ i) + i);
@@ -320,7 +323,8 @@ internal class Encryption30(byte[] data) : QlieEncryption
             seed ^= hash;
         }
 
-        seed += entry.Key ^ ((7 * (length & 0xFFFFFF)) + length + hash + (hash ^ length ^ 0x8F32DCu));
+        seed +=
+            entry.Key ^ ((7 * (length & 0xFFFFFF)) + length + hash + (hash ^ length ^ 0x8F32DCu));
         seed = 9 * (seed & 0xFFFFFF);
         seed ^= 0x453A;
 
@@ -396,13 +400,16 @@ internal class Encryption31 : QlieEncryption
             index += 8;
             key = MMX.PSllD(temp, 3) | MMX.PSrlD(temp, 0x1D);
         }
-        return (uint)(((short)key * (short)(key >> 32)) + ((short)(key >> 16) * (short)(key >> 48)));       // _mm_cvtsi64_si32(_m_pmaddwd(key, _m_psrlqi(key, 0x20u)))
+        return (uint)(
+            ((short)key * (short)(key >> 32)) + ((short)(key >> 16) * (short)(key >> 48))
+        ); // _mm_cvtsi64_si32(_m_pmaddwd(key, _m_psrlqi(key, 0x20u)))
     }
 
     public override string DecryptName(byte[] name, int name_length, int hash)
     {
-        int char_length = name_length / 2;        // Unicode
-        int temp = ((char_length * char_length) ^ char_length ^ 0x3E13 ^ (hash >> 16) ^ hash) & 0xFFFF;       // unsigned __int16
+        int char_length = name_length / 2; // Unicode
+        int temp =
+            ((char_length * char_length) ^ char_length ^ 0x3E13 ^ (hash >> 16) ^ hash) & 0xFFFF; // unsigned __int16
         int key = temp;
         for (int i = 0; i < char_length; i++)
         {
@@ -418,7 +425,8 @@ internal class Encryption31 : QlieEncryption
     {
         byte[] data = Encoding.Unicode.GetBytes(name);
         int char_length = data.Length / 2;
-        int temp = ((char_length * char_length) ^ char_length ^ 0x3E13 ^ (hash >> 16) ^ hash) & 0xFFFF;
+        int temp =
+            ((char_length * char_length) ^ char_length ^ 0x3E13 ^ (hash >> 16) ^ hash) & 0xFFFF;
         int key = temp;
         for (int i = 0; i < char_length; i++)
         {
@@ -508,7 +516,9 @@ internal class Encryption31 : QlieEncryption
                     ulong v6 = BitConverter.ToUInt64(table, 24);
                     for (int i = 0; i < round; i++)
                     {
-                        ulong temp = BitConverter.ToUInt64(table, (int)(8 * (v4 & 0xF))) ^ BitConverter.ToUInt64(common_key, (int)(8 * (v4 & 0x7F)));
+                        ulong temp =
+                            BitConverter.ToUInt64(table, (int)(8 * (v4 & 0xF)))
+                            ^ BitConverter.ToUInt64(common_key, (int)(8 * (v4 & 0x7F)));
                         ulong v7 = MMX.PAddD(v6 ^ temp, temp);
                         ulong v8 = data64[i] ^ v7;
                         data64[i] = v8;

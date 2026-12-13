@@ -19,7 +19,10 @@ internal class SubStream : Stream
         if (!baseStream.CanSeek)
             throw new ArgumentException("Base stream must support seeking.", nameof(baseStream));
         if (offset < 0 || offset > baseStream.Length)
-            throw new ArgumentOutOfRangeException(nameof(offset), "Offset must be non-negative and within the length of the base stream.");
+            throw new ArgumentOutOfRangeException(
+                nameof(offset),
+                "Offset must be non-negative and within the length of the base stream."
+            );
         if (size < 0)
             throw new ArgumentOutOfRangeException(nameof(size), "Size must be non-negative.");
         _baseStream = baseStream;
@@ -29,10 +32,8 @@ internal class SubStream : Stream
         _baseStream.Position = _start;
     }
 
-    public SubStream(Stream _baseStream, long offset, bool leaveOpen = true) :
-        this(_baseStream, offset, _baseStream.Length - offset, leaveOpen)
-    {
-    }
+    public SubStream(Stream _baseStream, long offset, bool leaveOpen = true)
+        : this(_baseStream, offset, _baseStream.Length - offset, leaveOpen) { }
 
     public override bool CanRead => _baseStream.CanRead;
     public override bool CanWrite => false;
@@ -44,7 +45,10 @@ internal class SubStream : Stream
         set
         {
             if (value < 0 || value > Length)
-                throw new ArgumentOutOfRangeException(nameof(value), "Position must be non-negative and within the length of the SubStream.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(value),
+                    "Position must be non-negative and within the length of the SubStream."
+                );
             _baseStream.Position = _start + Math.Min(value, Length);
         }
     }

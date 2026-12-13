@@ -1,7 +1,7 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
 using System.IO;
 using System.Linq;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
 
 namespace GalArc.Models.Formats.Lightvn;
 

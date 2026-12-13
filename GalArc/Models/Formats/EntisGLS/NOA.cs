@@ -1,12 +1,12 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.EntisGLS;
 
@@ -22,9 +22,13 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
     private EntisGLSNOAPackOptions _packOptions;
     public ArcOptions PackOptions => _packOptions ??= new EntisGLSNOAPackOptions();
 
-    private readonly byte[] Magic1 = Utility.HexStringToByteArray("456e7469731a00000004000200000000");
+    private readonly byte[] Magic1 = Utility.HexStringToByteArray(
+        "456e7469731a00000004000200000000"
+    );
 
-    private readonly byte[] Magic2 = Utility.HexStringToByteArray("45524953412d417263686976652066696c65");
+    private readonly byte[] Magic2 = Utility.HexStringToByteArray(
+        "45524953412d417263686976652066696c65"
+    );
 
     private class Header
     {
@@ -194,11 +198,12 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         //header
         bw.Write(Magic1);
         bw.Write(Magic2);
-        bw.Write(new byte[30]);//skip file size,temporarily
-                               //entry header
+        bw.Write(new byte[30]); //skip file size,temporarily
+        //entry header
         bw.Write(Encoding.ASCII.GetBytes("DirEntry"));
         //compute index size
-        long indexSize = 4 + Utility.GetFileNameLengthSum(files, encoding) + fileCount + (40 * fileCount);
+        long indexSize =
+            4 + Utility.GetFileNameLengthSum(files, encoding) + fileCount + (40 * fileCount);
         bw.Write(indexSize);
         bw.Write(fileCount);
 
@@ -208,9 +213,9 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (string file in files)
         {
             bw.Write(new FileInfo(file).Length);
-            bw.Write((long)0);//attribute&encType
+            bw.Write((long)0); //attribute&encType
             bw.Write(offset);
-            offset += new FileInfo(file).Length + 16;//"filedata" + file size
+            offset += new FileInfo(file).Length + 16; //"filedata" + file size
 
             //bw.Write(time[i].second);
             //bw.Write(time[i].minute);
@@ -219,7 +224,7 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
             //bw.Write(time[i].day);
             //bw.Write(time[i].month);
             //bw.Write(time[i].year);
-            bw.Write((long)0);//timestamp disabled
+            bw.Write((long)0); //timestamp disabled
             bw.Write(0);
             bw.Write(encoding.GetBytes(Path.GetFileName(file)).Length + 1);
             bw.Write(encoding.GetBytes(Path.GetFileName(file)));
@@ -236,7 +241,7 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
             ProgressManager.Progress();
         }
         int size = (int)fw.Position;
-        fw.Position = 56;//write size
+        fw.Position = 56; //write size
         bw.Write(size - 64);
     }
 }

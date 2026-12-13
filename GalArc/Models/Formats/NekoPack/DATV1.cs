@@ -1,9 +1,9 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.NekoPack;
 
@@ -52,7 +52,7 @@ internal class DATV1 : ArcFormat
             fs.Position = entry.Offset;
             byte[] data = br.ReadBytes((int)entry.Size);
             Directory.CreateDirectory(Path.GetDirectoryName(entry.Path));
-            if (entry.Name.HasAnyOfExtensions("txt", "img", "map"))     // Game: 3days～満ちてゆく刻の彼方で～
+            if (entry.Name.HasAnyOfExtensions("txt", "img", "map")) // Game: 3days～満ちてゆく刻の彼方で～
             {
                 Decompress(entry, data);
             }
@@ -93,7 +93,19 @@ internal class DATV1 : ArcFormat
         }
         int index = (int)Temp[624];
         Temp[624]++;
-        uint t = (((((((Temp[index] >> 11) ^ Temp[index]) << 7) & 0x31518A63) ^ (Temp[index] >> 11) ^ Temp[index]) << 15) & 0x17F1CA43) ^ ((((Temp[index] >> 11) ^ Temp[index]) << 7) & 0x31518A63) ^ (Temp[index] >> 11) ^ Temp[index];
+        uint t =
+            (
+                (
+                    (
+                        ((((Temp[index] >> 11) ^ Temp[index]) << 7) & 0x31518A63)
+                        ^ (Temp[index] >> 11)
+                        ^ Temp[index]
+                    ) << 15
+                ) & 0x17F1CA43
+            )
+            ^ ((((Temp[index] >> 11) ^ Temp[index]) << 7) & 0x31518A63)
+            ^ (Temp[index] >> 11)
+            ^ Temp[index];
         return (byte)(raw ^ (t >> 18) ^ t);
     }
 

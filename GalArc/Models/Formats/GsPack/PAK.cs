@@ -1,13 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.GsPack;
 
@@ -21,13 +21,13 @@ internal class PAK : ArcFormat, IUnpackConfigurable
 
     protected static readonly Dictionary<string, string> NameExtensionPairs = new()
     {
-        { "bgm" , ".ogg" },
-        { "voice" , ".ogg" },
-        { "se" , ".ogg" },
-        { "graphic",".png" },
-        { "image" , ".png" },
-        { "system" , ".scw" },
-        { "scr" , ".scw" }
+        { "bgm", ".ogg" },
+        { "voice", ".ogg" },
+        { "se", ".ogg" },
+        { "graphic", ".png" },
+        { "image", ".png" },
+        { "system", ".scw" },
+        { "scr", ".scw" },
     };
 
     protected static readonly string[] ValidMagics = ["DataPack5", "GsPack5", "GsPack4"];
@@ -98,7 +98,9 @@ internal class PAK : ArcFormat, IUnpackConfigurable
             {
                 Entry entry = new();
                 entry.Name = name;
-                entry.Offset = (uint)(dataOffset + BitConverter.ToUInt32(index, currentOffset + 0x40));
+                entry.Offset = (uint)(
+                    dataOffset + BitConverter.ToUInt32(index, currentOffset + 0x40)
+                );
                 entry.Size = BitConverter.ToUInt32(index, currentOffset + 0x44);
                 entries.Add(entry);
             }
@@ -168,10 +170,10 @@ internal class PAK : ArcFormat, IUnpackConfigurable
         uint dataOffset = 0;
         switch (BitConverter.ToUInt32(data, 0))
         {
-            case 0x35776353:    // 'scw5'
+            case 0x35776353: // 'scw5'
                 dataOffset = 0x1C8;
                 break;
-            case 0x34776353:    // 'scw4'
+            case 0x34776353: // 'scw4'
                 dataOffset = 0x1C4;
                 break;
         }

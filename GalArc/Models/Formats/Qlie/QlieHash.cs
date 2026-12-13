@@ -1,11 +1,11 @@
-using GalArc.Infrastructure.Logging;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using GalArc.Infrastructure.Logging;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Qlie;
 
@@ -15,31 +15,31 @@ internal interface IQlieHash
     byte[] HashData { get; set; }
 }
 
-internal class QlieHash12 : IQlieHash      // The hash bytes lie in a separate file "datax.hash".
+internal class QlieHash12 : IQlieHash // The hash bytes lie in a separate file "datax.hash".
 {
     public string Magic { get; set; }
-    public uint Const { get; set; }         // 0x200
+    public uint Const { get; set; } // 0x200
     public int FileCount { get; set; }
-    public uint IndexSize { get; set; }     // 2 * FileCount
+    public uint IndexSize { get; set; } // 2 * FileCount
     public uint HashDataSize { get; set; }
-    public byte[] HashData { get; set; }    // length: QlieKey.HashSize - 32
+    public byte[] HashData { get; set; } // length: QlieKey.HashSize - 32
 }
 
 internal class QlieHash13 : QlieHash12
 {
-    public new uint Const { get; set; }     // 0x100
+    public new uint Const { get; set; } // 0x100
 }
 
 internal class QlieHash14 : IQlieHash
 {
     public string Magic { get; set; }
-    public uint Const { get; set; }         // 0x100
+    public uint Const { get; set; } // 0x100
     public int FileCount { get; set; }
-    public uint IndexSize { get; set; }     // 4 * FileCount
+    public uint IndexSize { get; set; } // 4 * FileCount
     public uint HashDataSize { get; set; }
     public bool IsCompressed { get; set; }
-    public byte[] Unknown { get; set; }     // length: 0x20
-    public byte[] HashData { get; set; }    // length: QlieKey.HashSize - 0x44
+    public byte[] Unknown { get; set; } // length: 0x20
+    public byte[] HashData { get; set; } // length: QlieKey.HashSize - 0x44
 }
 
 internal sealed class QlieHashReader
@@ -96,10 +96,14 @@ internal sealed class QlieHashReader
             FileCount = BitConverter.ToInt32(Hash, 20),
             IndexSize = BitConverter.ToUInt32(Hash, 24),
             HashDataSize = BitConverter.ToUInt32(Hash, 28),
-            HashData = new byte[Hash.Length - 32]
+            HashData = new byte[Hash.Length - 32],
         };
         Buffer.BlockCopy(Hash, 32, qhash.HashData, 0, qhash.HashData.Length);
-        if (qhash.Const != 0x200 || !IsSaneCount(qhash.FileCount) || qhash.HashDataSize != qhash.HashData.Length)
+        if (
+            qhash.Const != 0x200
+            || !IsSaneCount(qhash.FileCount)
+            || qhash.HashDataSize != qhash.HashData.Length
+        )
         {
             throw new ArgumentException("Invalid hash ver 1.2.");
         }
@@ -115,10 +119,14 @@ internal sealed class QlieHashReader
             FileCount = BitConverter.ToInt32(Hash, 20),
             IndexSize = BitConverter.ToUInt32(Hash, 24),
             HashDataSize = BitConverter.ToUInt32(Hash, 28),
-            HashData = new byte[Hash.Length - 32]
+            HashData = new byte[Hash.Length - 32],
         };
         Buffer.BlockCopy(Hash, 32, qhash.HashData, 0, qhash.HashData.Length);
-        if (qhash.Const != 0x100 || !IsSaneCount(qhash.FileCount) || qhash.HashDataSize != qhash.HashData.Length)
+        if (
+            qhash.Const != 0x100
+            || !IsSaneCount(qhash.FileCount)
+            || qhash.HashDataSize != qhash.HashData.Length
+        )
         {
             throw new ArgumentException("Invalid hash ver 1.3.");
         }
@@ -136,11 +144,16 @@ internal sealed class QlieHashReader
             HashDataSize = BitConverter.ToUInt32(Hash, 28),
             IsCompressed = BitConverter.ToUInt32(Hash, 32) != 0,
             Unknown = new byte[32],
-            HashData = new byte[Hash.Length - 68]
+            HashData = new byte[Hash.Length - 68],
         };
         Buffer.BlockCopy(Hash, 36, qhash.Unknown, 0, qhash.Unknown.Length);
         Buffer.BlockCopy(Hash, 68, qhash.HashData, 0, qhash.HashData.Length);
-        if (qhash.Const != 0x100 || !IsSaneCount(qhash.FileCount) || (qhash.IndexSize != qhash.FileCount * 4 && qhash.IndexSize != qhash.FileCount * 2) || qhash.HashDataSize != qhash.HashData.Length)
+        if (
+            qhash.Const != 0x100
+            || !IsSaneCount(qhash.FileCount)
+            || (qhash.IndexSize != qhash.FileCount * 4 && qhash.IndexSize != qhash.FileCount * 2)
+            || qhash.HashDataSize != qhash.HashData.Length
+        )
         {
             throw new ArgumentException("Invalid hash ver 1.4.");
         }
@@ -154,7 +167,12 @@ internal sealed class QlieHashReader
     }
 }
 
-internal sealed class QlieHashWriter(string path, int hash_version, int pack_version, bool as_separate)
+internal sealed class QlieHashWriter(
+    string path,
+    int hash_version,
+    int pack_version,
+    bool as_separate
+)
 {
     private readonly string KeyFileName = "pack_keyfile_kfueheish15538fa9or.key";
     private bool IsUnicode => PackVersion >= 31;
@@ -249,8 +267,16 @@ internal sealed class QlieHashWriter(string path, int hash_version, int pack_ver
 
     private void CollectList14()
     {
-        Paths = [.. Utility.GetRelativePaths(Directory.GetFiles(path, "*", SearchOption.AllDirectories), path)];
-        string keyFile = Paths.FirstOrDefault(f => f.Equals(KeyFileName, StringComparison.OrdinalIgnoreCase));
+        Paths =
+        [
+            .. Utility.GetRelativePaths(
+                Directory.GetFiles(path, "*", SearchOption.AllDirectories),
+                path
+            ),
+        ];
+        string keyFile = Paths.FirstOrDefault(f =>
+            f.Equals(KeyFileName, StringComparison.OrdinalIgnoreCase)
+        );
         if (keyFile != null)
         {
             Paths.Remove(keyFile);
@@ -267,13 +293,15 @@ internal sealed class QlieHashWriter(string path, int hash_version, int pack_ver
         {
             uint hash = ComputeNameHash14(path, out ushort nameLen);
             int position = GetPosition(hash);
-            (HashBuckets[position] ??= new LinkedList<QlieEntry>()).AddLast(new QlieEntry
-            {
-                Name = path,
-                NameHash = hash,
-                NameLength = nameLen,
-                Index = index++
-            });
+            (HashBuckets[position] ??= new LinkedList<QlieEntry>()).AddLast(
+                new QlieEntry
+                {
+                    Name = path,
+                    NameHash = hash,
+                    NameLength = nameLen,
+                    Index = index++,
+                }
+            );
         }
     }
 

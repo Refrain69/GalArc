@@ -1,10 +1,10 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Debonosu;
 
@@ -98,10 +98,10 @@ internal class PAK : ArcFormat
             for (int i = 0; i < item_count; i++)
             {
                 long offset = Reader.ReadInt64();
-                long unpacked_size = Reader.ReadInt64();        // Also used as item_count for folders
+                long unpacked_size = Reader.ReadInt64(); // Also used as item_count for folders
                 long packed_size = Reader.ReadInt64();
                 uint flag = Reader.ReadUInt32();
-                Reader.BaseStream.Position += 24;               // Skip time
+                Reader.BaseStream.Position += 24; // Skip time
                 string name = Path.Combine(path, Reader.ReadCString());
                 if ((flag & 0x10) != 0)
                 {
@@ -109,14 +109,16 @@ internal class PAK : ArcFormat
                 }
                 else
                 {
-                    Entries.Add(new PackedEntry
-                    {
-                        Path = name,                            // Relative path here, still need combining
-                        Offset = (uint)(baseOffset + offset),
-                        UnpackedSize = (uint)unpacked_size,
-                        Size = (uint)packed_size,
-                        IsPacked = unpacked_size != packed_size
-                    });
+                    Entries.Add(
+                        new PackedEntry
+                        {
+                            Path = name, // Relative path here, still need combining
+                            Offset = (uint)(baseOffset + offset),
+                            UnpackedSize = (uint)unpacked_size,
+                            Size = (uint)packed_size,
+                            IsPacked = unpacked_size != packed_size,
+                        }
+                    );
                 }
             }
         }
@@ -163,7 +165,7 @@ internal class PAK : ArcFormat
             IndexWriter.Write(count);
             IndexWriter.Write((long)0);
             IndexWriter.Write(0x10);
-            IndexWriter.Write(new byte[24]);        // Skip time
+            IndexWriter.Write(new byte[24]); // Skip time
             IndexWriter.Write(ArcEncoding.Shift_JIS.GetBytes(Path.GetFileName(dir)));
             IndexWriter.Write('\0');
 
@@ -185,7 +187,7 @@ internal class PAK : ArcFormat
             IndexWriter.Write((long)raw.Length);
             IndexWriter.Write((long)data.Length);
             IndexWriter.Write(0);
-            IndexWriter.Write(new byte[24]);        // Skip time
+            IndexWriter.Write(new byte[24]); // Skip time
             IndexWriter.Write(ArcEncoding.Shift_JIS.GetBytes(Path.GetFileName(file)));
             IndexWriter.Write('\0');
 

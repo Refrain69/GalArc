@@ -1,8 +1,8 @@
+using System;
+using System.IO;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.IO;
 
 namespace GalArc.Models.Formats.NScripter;
 

@@ -4,5 +4,5 @@ internal enum ProxyType
 {
     None,
     Http,
-    Socks
+    Socks,
 }

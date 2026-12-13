@@ -1,10 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Eushully;
 
@@ -169,7 +169,7 @@ internal class ALF : ArcFormat
                     AlfEntry entry = new()
                     {
                         Name = Encoding.Unicode.GetString(br.ReadBytes(128)).TrimEnd('\0'),
-                        ArchiveIndex = br.ReadInt32()
+                        ArchiveIndex = br.ReadInt32(),
                     };
                     if (entry.ArchiveIndex != archiveIndex)
                     {

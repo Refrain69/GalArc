@@ -1,9 +1,9 @@
+using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Settings;
-using System.Threading.Tasks;
 
 namespace GalArc.ViewModels;
 
@@ -18,10 +18,9 @@ internal partial class LoggingOptions : SettingOptions
     [RelayCommand]
     private async Task BrowseLogPathAsync()
     {
-        IStorageFile resultFile = await App.Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions()
-        {
-            SuggestedFileName = "log.txt"
-        });
+        IStorageFile resultFile = await App.Top.StorageProvider.SaveFilePickerAsync(
+            new FilePickerSaveOptions() { SuggestedFileName = "log.txt" }
+        );
         if (resultFile != null)
         {
             LogFilePath = resultFile.Path.LocalPath;

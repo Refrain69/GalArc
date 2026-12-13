@@ -19,7 +19,8 @@ internal static class StringExtensions
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        string thisExtension = source[0] == '.' ? source.TrimStart('.') : Path.GetExtension(source).TrimStart('.');
+        string thisExtension =
+            source[0] == '.' ? source.TrimStart('.') : Path.GetExtension(source).TrimStart('.');
         foreach (string extension in extensions)
         {
             if (string.Equals(thisExtension, extension, StringComparison.OrdinalIgnoreCase))
@@ -33,7 +34,11 @@ internal static class StringExtensions
 
 internal static class BinaryReaderExtensions
 {
-    public static string ReadCString(this BinaryReader br, Encoding encoding, byte terminator = 0x00)
+    public static string ReadCString(
+        this BinaryReader br,
+        Encoding encoding,
+        byte terminator = 0x00
+    )
     {
         bool isUnicode = encoding == Encoding.Unicode;
         int bytesToRead = isUnicode ? 2 : 1;
@@ -81,7 +86,13 @@ internal static class BinaryReaderExtensions
 
 internal static class BinaryWriterExtensions
 {
-    public static void WritePaddedString(this BinaryWriter bw, string input, int length, char padChar, Encoding encoding)
+    public static void WritePaddedString(
+        this BinaryWriter bw,
+        string input,
+        int length,
+        char padChar,
+        Encoding encoding
+    )
     {
         bw.Write(Utility.GetPaddedBytes(input, length, padChar, encoding));
     }
@@ -94,7 +105,13 @@ internal static class BinaryWriterExtensions
 
 internal static class ByteArrayExtensions
 {
-    public static string GetCString(this byte[] bytes, int offset, int maxLength, Encoding encoding, byte separator)
+    public static string GetCString(
+        this byte[] bytes,
+        int offset,
+        int maxLength,
+        Encoding encoding,
+        byte separator
+    )
     {
         int nameLength = 0;
         while (nameLength < maxLength && bytes[offset + nameLength] != separator)

@@ -1,13 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.SFA;
 
@@ -51,7 +51,14 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             if (Path.GetExtension(path) == ".cmp")
                 path = Path.ChangeExtension(path, ".abm");
-            if (_unpackOptions.DecryptScripts && string.Equals(Path.GetExtension(entry.Name), ".scr", StringComparison.OrdinalIgnoreCase))
+            if (
+                _unpackOptions.DecryptScripts
+                && string.Equals(
+                    Path.GetExtension(entry.Name),
+                    ".scr",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
             {
                 fs.Position = entry.Offset;
                 int decompressedSize = br.ReadInt32();
@@ -90,7 +97,10 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             Entry entry = new();
             entry.Name = file.Name;
             entry.Offset = (uint)(fw.Position - dataOffset);
-            if (_packOptions.EncryptScripts && string.Equals(file.Extension, ".scr", StringComparison.OrdinalIgnoreCase))
+            if (
+                _packOptions.EncryptScripts
+                && string.Equals(file.Extension, ".scr", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 Logger.Debug(MsgStrings.Encrypting, file.Name);
                 byte[] raw = File.ReadAllBytes(file.FullName);

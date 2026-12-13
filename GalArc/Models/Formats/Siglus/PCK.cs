@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -6,11 +11,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Siglus;
 
@@ -88,7 +88,13 @@ internal class PCK : ArcFormat, IUnpackConfigurable
             entry.Data = br.ReadBytes((int)entry.DataLength);
         }
 
-        byte[] key = header.UseExtraKey ? (_unpackOptions.TryEachKey ? TryAllSchemes(entries[0], 0, _unpackOptions) : _unpackOptions.Key) : null;
+        byte[] key = header.UseExtraKey
+            ? (
+                _unpackOptions.TryEachKey
+                    ? TryAllSchemes(entries[0], 0, _unpackOptions)
+                    : _unpackOptions.Key
+            )
+            : null;
         foreach (ScenePckEntry entry in entries)
         {
             SiglusUtils.DecryptWithKey(entry.Data, key);
@@ -146,7 +152,11 @@ internal class PCK : ArcFormat, IUnpackConfigurable
         return true;
     }
 
-    protected static byte[] TryAllSchemes(ScenePckEntry entry, int type, SiglusPCKUnpackOptions options)
+    protected static byte[] TryAllSchemes(
+        ScenePckEntry entry,
+        int type,
+        SiglusPCKUnpackOptions options
+    )
     {
         foreach (KeyValuePair<string, byte[]> scheme in options.Scheme.KnownSchemes)
         {
@@ -170,6 +180,7 @@ internal class PCK : ArcFormat, IUnpackConfigurable
 internal partial class SiglusPCKUnpackOptions : ArcOptions
 {
     public readonly SiglusScheme Scheme;
+
     public SiglusPCKUnpackOptions()
     {
         if (Design.IsDesignMode)

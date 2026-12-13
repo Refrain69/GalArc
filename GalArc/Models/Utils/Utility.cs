@@ -7,7 +7,10 @@ namespace GalArc.Models.Utils;
 
 internal static class Utility
 {
-    public static int GetFileCount(string folderPath, SearchOption searchOption = SearchOption.AllDirectories)
+    public static int GetFileCount(
+        string folderPath,
+        SearchOption searchOption = SearchOption.AllDirectories
+    )
     {
         DirectoryInfo dir = new(folderPath);
         FileInfo[] files = dir.GetFiles("*.*", searchOption);
@@ -67,7 +70,11 @@ internal static class Utility
         return results;
     }
 
-    public static int GetRelativePathLengthSum(string[] fullPaths, string basePath, Encoding encoding)
+    public static int GetRelativePathLengthSum(
+        string[] fullPaths,
+        string basePath,
+        Encoding encoding
+    )
     {
         string[] relativePaths = GetRelativePaths(fullPaths, basePath);
         StringBuilder sb = new();

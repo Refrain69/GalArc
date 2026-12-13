@@ -1,3 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -6,13 +13,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using ZstdSharp;
 
 namespace GalArc.Models.Formats.NitroPlus;
@@ -56,7 +56,10 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             0x334b504e => 3,
             0x324b504e => 2,
-            _ => throw new InvalidVersionException(InvalidVersionType.NotSupported, _packOptions.MajorVersion)
+            _ => throw new InvalidVersionException(
+                InvalidVersionType.NotSupported,
+                _packOptions.MajorVersion
+            ),
         };
         int minor_version = br.ReadInt32();
         Logger.Info(MsgStrings.MajorVersion, version);
@@ -72,7 +75,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         aes.IV = IV;
         using (SubStream encryptedTableStream = new(fs, fs.Position, entryTableSize))
         {
-            using CryptoStream cryptoStream = new(encryptedTableStream, aes.CreateDecryptor(), CryptoStreamMode.Read);
+            using CryptoStream cryptoStream = new(
+                encryptedTableStream,
+                aes.CreateDecryptor(),
+                CryptoStreamMode.Read
+            );
             using MemoryStream tableStream = new();
             cryptoStream.CopyTo(tableStream);
             tableStream.Position = 0;
@@ -82,7 +89,9 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 NpkEntry entry = new();
                 entry.HasSeg = tableReader.ReadByte() == 0;
                 entry.NameLen = tableReader.ReadUInt16();
-                entry.Name = _unpackOptions.Encoding.GetString(tableReader.ReadBytes(entry.NameLen));
+                entry.Name = _unpackOptions.Encoding.GetString(
+                    tableReader.ReadBytes(entry.NameLen)
+                );
                 entry.UnpackedSize = tableReader.ReadUInt32();
                 entry.SHA256 = tableReader.ReadBytes(32);
                 entry.SegCount = tableReader.ReadInt32();
@@ -108,7 +117,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             foreach (NpkSegInfo seg in entry.Segs)
             {
                 using SubStream segStream = new(fs, seg.Offset, seg.AlignedSize);
-                using CryptoStream segCryptoStream = new(segStream, aes.CreateDecryptor(), CryptoStreamMode.Read);
+                using CryptoStream segCryptoStream = new(
+                    segStream,
+                    aes.CreateDecryptor(),
+                    CryptoStreamMode.Read
+                );
                 using MemoryStream memoryStream = new();
                 segCryptoStream.CopyTo(memoryStream);
                 memoryStream.Position = 0;
@@ -121,7 +134,12 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                                 dstream.CopyTo(fw);
                             break;
                         case 2:
-                            using (DeflateStream dstream = new(memoryStream, CompressionMode.Decompress))
+                            using (
+                                DeflateStream dstream = new(
+                                    memoryStream,
+                                    CompressionMode.Decompress
+                                )
+                            )
                                 dstream.CopyTo(fw);
                             break;
                     }
@@ -155,7 +173,10 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 bw.Write(0x324b504e);
                 break;
             default:
-                throw new InvalidVersionException(InvalidVersionType.NotSupported, _packOptions.MajorVersion);
+                throw new InvalidVersionException(
+                    InvalidVersionType.NotSupported,
+                    _packOptions.MajorVersion
+                );
         }
         bw.Write(_packOptions.MinorVersion);
         Random random = new();
@@ -187,12 +208,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             entry.NameLen = (ushort)_packOptions.Encoding.GetByteCount(entry.Name);
             entry.SegCount = 1;
             entry.HasSeg = false;
-            entry.Segs = [
-                new NpkSegInfo()
-                {
-                    DecompressedSize = (uint)content.Length,
-                }
-            ];
+            entry.Segs = [new NpkSegInfo() { DecompressedSize = (uint)content.Length }];
             entries.Add(entry);
         }
         long rawTableSize = 0;
@@ -202,7 +218,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
         byte[] fakeTable = new byte[rawTableSize];
         using MemoryStream fakeTableStream = new(fakeTable);
-        using CryptoStream cryptoStream = new(fakeTableStream, aes.CreateEncryptor(), CryptoStreamMode.Read);
+        using CryptoStream cryptoStream = new(
+            fakeTableStream,
+            aes.CreateEncryptor(),
+            CryptoStreamMode.Read
+        );
         using MemoryStream encrypedFakeTableStream = new();
         cryptoStream.CopyTo(encrypedFakeTableStream);
         uint tableSize = (uint)encrypedFakeTableStream.Length;
@@ -218,7 +238,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 using SubStream rawStream = new(content, readPos, seg.DecompressedSize);
                 readPos += rawStream.Length;
                 Stream compressedStream = new MemoryStream();
-                if (!NoCompressionExts.Contains(Path.GetExtension(entry.Path).TrimStart('.').ToLower()))
+                if (
+                    !NoCompressionExts.Contains(
+                        Path.GetExtension(entry.Path).TrimStart('.').ToLower()
+                    )
+                )
                 {
                     MemoryStream tempCompressed = new();
                     switch (_packOptions.MajorVersion)
@@ -230,13 +254,21 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                             }
                             break;
                         case 2:
-                            using (DeflateStream dStream = new(tempCompressed, CompressionLevel.Optimal))
+                            using (
+                                DeflateStream dStream = new(
+                                    tempCompressed,
+                                    CompressionLevel.Optimal
+                                )
+                            )
                             {
                                 rawStream.CopyTo(dStream);
                             }
                             break;
                         default:
-                            throw new InvalidVersionException(InvalidVersionType.NotSupported, _packOptions.MajorVersion);
+                            throw new InvalidVersionException(
+                                InvalidVersionType.NotSupported,
+                                _packOptions.MajorVersion
+                            );
                     }
                     if (tempCompressed.Length >= rawStream.Length)
                     {
@@ -252,7 +284,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     compressedStream = rawStream;
                 }
                 compressedStream.Position = 0;
-                using CryptoStream encryptedStream = new(compressedStream, aes.CreateEncryptor(), CryptoStreamMode.Read);
+                using CryptoStream encryptedStream = new(
+                    compressedStream,
+                    aes.CreateEncryptor(),
+                    CryptoStreamMode.Read
+                );
                 using MemoryStream alignedStream = new();
                 encryptedStream.CopyTo(alignedStream);
                 seg.RealSize = (uint)compressedStream.Length;
@@ -282,7 +318,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 tableWriter.Write(seg.DecompressedSize);
             }
         }
-        using CryptoStream finalCryptoStream = new(fw, aes.CreateEncryptor(), CryptoStreamMode.Write);
+        using CryptoStream finalCryptoStream = new(
+            fw,
+            aes.CreateEncryptor(),
+            CryptoStreamMode.Write
+        );
         tableStream.Position = 0;
         tableStream.CopyTo(finalCryptoStream);
     }
@@ -291,6 +331,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
 internal partial class NitroPlusNPKUnpackOptions : ArcOptions
 {
     public readonly NpkScheme Scheme;
+
     public NitroPlusNPKUnpackOptions()
     {
         if (Design.IsDesignMode)
@@ -319,6 +360,7 @@ internal partial class NitroPlusNPKUnpackOptions : ArcOptions
 internal partial class NitroPlusNPKPackOptions : ArcOptions
 {
     public readonly NpkScheme Scheme;
+
     public NitroPlusNPKPackOptions()
     {
         if (Design.IsDesignMode)

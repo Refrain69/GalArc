@@ -1,11 +1,11 @@
-using GalArc.Enums;
-using GalArc.Infrastructure.Settings;
 using System;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Threading.Tasks;
+using GalArc.Enums;
+using GalArc.Infrastructure.Settings;
 
 namespace GalArc.Infrastructure.Updates;
 
@@ -22,12 +22,20 @@ internal static class UpdateManager
 
     public static async Task SaveUpdateResponse()
     {
-        if (SettingsManager.Settings.UpdateSuccess && !string.IsNullOrEmpty(SettingsManager.Settings.UpdateResponse))
+        if (
+            SettingsManager.Settings.UpdateSuccess
+            && !string.IsNullOrEmpty(SettingsManager.Settings.UpdateResponse)
+        )
         {
             return;
         }
         using HttpClient client = ConfigureClient();
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(CurrentAssembly.GetName().Name, GetCurrentVersion().ToString(3)));
+        client.DefaultRequestHeaders.UserAgent.Add(
+            new ProductInfoHeaderValue(
+                CurrentAssembly.GetName().Name,
+                GetCurrentVersion().ToString(3)
+            )
+        );
         try
         {
             HttpResponseMessage response = await client.GetAsync(ApiUrl);
@@ -52,24 +60,28 @@ internal static class UpdateManager
         {
             WebProxy proxy = new()
             {
-                Address = new Uri($"{SettingsManager.Settings.ProxyType switch
+                Address = new Uri(
+                    $"{SettingsManager.Settings.ProxyType switch
                 {
                     ProxyType.Http => "http",
                     ProxyType.Socks => "socks5",
                     _ => throw new NotSupportedException("Unsupported proxy type.")
-                }}://{SettingsManager.Settings.ProxyAddress}:{SettingsManager.Settings.ProxyPort}")
+                }}://{SettingsManager.Settings.ProxyAddress}:{SettingsManager.Settings.ProxyPort}"
+                ),
             };
 
-            if (!string.IsNullOrEmpty(SettingsManager.Settings.ProxyUsername) && !string.IsNullOrEmpty(SettingsManager.Settings.ProxyPassword))
+            if (
+                !string.IsNullOrEmpty(SettingsManager.Settings.ProxyUsername)
+                && !string.IsNullOrEmpty(SettingsManager.Settings.ProxyPassword)
+            )
             {
-                proxy.Credentials = new NetworkCredential(SettingsManager.Settings.ProxyUsername, SettingsManager.Settings.ProxyPassword);
+                proxy.Credentials = new NetworkCredential(
+                    SettingsManager.Settings.ProxyUsername,
+                    SettingsManager.Settings.ProxyPassword
+                );
             }
 
-            HttpClientHandler httpClientHandler = new()
-            {
-                Proxy = proxy,
-                UseProxy = true,
-            };
+            HttpClientHandler httpClientHandler = new() { Proxy = proxy, UseProxy = true };
 
             return new HttpClient(httpClientHandler);
         }

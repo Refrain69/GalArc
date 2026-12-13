@@ -1,12 +1,12 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Formats.InnocentGrey;
 using GalArc.Models.Utils;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.SystemEpsilon;
 
@@ -17,7 +17,8 @@ internal class DAT : IGA
     public override bool CanWrite => true;
 
     private InnocentGreyIGAUnpackOptions _unpackOptions;
-    public override ArcOptions UnpackOptions => _unpackOptions ??= new InnocentGreyIGAUnpackOptions();
+    public override ArcOptions UnpackOptions =>
+        _unpackOptions ??= new InnocentGreyIGAUnpackOptions();
 
     private InnocentGreyIGAPackOptions _packOptions;
     public override ArcOptions PackOptions => _packOptions ??= new InnocentGreyIGAPackOptions();

@@ -1,12 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
 
 namespace GalArc.Models.Formats.Ai6Win;
 
@@ -20,10 +20,8 @@ internal class ARC : ArcFormat, IPackConfigurable
     public ArcOptions PackOptions => _packOptions ??= new Ai6WinARCPackOptions();
 
     private UserControl _packWidget;
-    public UserControl PackWidget => _packWidget ??= new Ai6WinARCPackWidget()
-    {
-        DataContext = PackOptions
-    };
+    public UserControl PackWidget =>
+        _packWidget ??= new Ai6WinARCPackWidget() { DataContext = PackOptions };
 
     private class ArcEntry : PackedEntry
     {
@@ -45,8 +43,7 @@ internal class ARC : ArcFormat, IPackConfigurable
                 action();
                 return;
             }
-            catch
-            { }
+            catch { }
         }
         throw new InvalidArchiveException();
     }
@@ -265,7 +262,9 @@ internal class ARC : ArcFormat, IPackConfigurable
         FileInfo[] files = new DirectoryInfo(folderPath).GetFiles();
         int fileCount = files.Length;
         ProgressManager.SetMax(fileCount);
-        uint dataOffset = (uint)(4 + Utility.GetFileNameLengthSum(files, ArcEncoding.Shift_JIS) + (13 * fileCount));
+        uint dataOffset = (uint)(
+            4 + Utility.GetFileNameLengthSum(files, ArcEncoding.Shift_JIS) + (13 * fileCount)
+        );
         bw.Write(dataOffset - 4);
 
         foreach (FileInfo file in files)

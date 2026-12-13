@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -8,8 +10,6 @@ using GalArc.Services;
 using GalArc.ViewModels;
 using GalArc.Views;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Threading;
 
 namespace GalArc;
 

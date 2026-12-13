@@ -1,10 +1,10 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.NekoPack;
 
@@ -57,11 +57,13 @@ internal class DATV2 : ArcFormat
                 {
                     ms.Position++;
                     int fileNameLength = indexReader.ReadByte();
-                    string fileName = ArcEncoding.Shift_JIS.GetString(indexReader.ReadBytes(fileNameLength));
+                    string fileName = ArcEncoding.Shift_JIS.GetString(
+                        indexReader.ReadBytes(fileNameLength)
+                    );
                     NekoPackEntry entry = new()
                     {
                         Path = Path.Combine(dirName, fileName),
-                        Offset = indexReader.ReadUInt32() + dataOffset
+                        Offset = indexReader.ReadUInt32() + dataOffset,
                     };
                     entries.Add(entry);
                 }
@@ -84,7 +86,13 @@ internal class DATV2 : ArcFormat
         }
     }
 
-    private static unsafe void Decrypt(byte[] data, int length, byte[] table, uint key, bool init = false)
+    private static unsafe void Decrypt(
+        byte[] data,
+        int length,
+        byte[] table,
+        uint key,
+        bool init = false
+    )
     {
         int count = length / 4;
         fixed (byte* data8 = data)

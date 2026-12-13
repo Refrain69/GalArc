@@ -144,7 +144,7 @@ internal sealed class HuffmanCompression : IDisposable
         while (output.Length != decompressedLength)
         {
             ushort node = root;
-            while (node >= 256)                 // Keep reading bits until we reach a leaf node
+            while (node >= 256) // Keep reading bits until we reach a leaf node
             {
                 int bit = input.ReadBit();
                 if (bit != -1)
@@ -242,7 +242,8 @@ internal sealed class HuffmanCompression : IDisposable
             freqs[b]++;
         }
         // Build the Huffman tree
-        HuffmanNode root = BuildTree(freqs) ?? throw new InvalidDataException("No data to compress.");
+        HuffmanNode root =
+            BuildTree(freqs) ?? throw new InvalidDataException("No data to compress.");
         // Generate codes for each byte
         Dictionary<byte, bool[]> codeTable = [];
         GenerateCodes(root, codeTable);
@@ -290,7 +291,11 @@ internal static class HuffmanHelper
     public static byte[] Decode(byte[] data, int decompressedLength)
     {
         using MemoryStream input = new(data);
-        using HuffmanCompression huffman = new(input, CompressionMode.Decompress, decompressedLength);
+        using HuffmanCompression huffman = new(
+            input,
+            CompressionMode.Decompress,
+            decompressedLength
+        );
         return huffman.Decompress().ToArray();
     }
 

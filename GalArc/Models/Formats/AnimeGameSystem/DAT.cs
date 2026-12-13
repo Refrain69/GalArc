@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -5,11 +10,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
 
 namespace GalArc.Models.Formats.AnimeGameSystem;
 
@@ -27,10 +27,12 @@ internal class DAT : ArcFormat, IUnpackConfigurable
     public override void Unpack(string filePath, string folderPath)
     {
         AgsScheme.AgsKey key = null;
-        bool isXored = _unpackOptions.SelectedFileMap != null &&
-            _unpackOptions.Scheme.EncryptedArchives.Any(s => StringComparer.OrdinalIgnoreCase
-                .Equals(s, Path.GetFileName(filePath))) &&
-            _unpackOptions.SelectedFileMap.TryGetValue(Path.GetFileName(filePath), out key);
+        bool isXored =
+            _unpackOptions.SelectedFileMap != null
+            && _unpackOptions.Scheme.EncryptedArchives.Any(s =>
+                StringComparer.OrdinalIgnoreCase.Equals(s, Path.GetFileName(filePath))
+            )
+            && _unpackOptions.SelectedFileMap.TryGetValue(Path.GetFileName(filePath), out key);
         using FileStream fs = File.OpenRead(filePath);
         using BinaryReader br = new(fs);
         fs.Position = 4;
@@ -122,11 +124,14 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 internal partial class AgsDATUnpackOptions : ArcOptions
 {
     public readonly AgsScheme Scheme;
+
     public AgsDATUnpackOptions()
     {
         if (Design.IsDesignMode)
             return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.AgsScheme) ?? new AgsScheme();
+        Scheme =
+            DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.AgsScheme)
+            ?? new AgsScheme();
         Names.Add(GuiStrings.NoEncryption);
         if (Scheme?.KnownSchemes != null)
         {
@@ -143,5 +148,6 @@ internal partial class AgsDATUnpackOptions : ArcOptions
     [ObservableProperty]
     public partial string SelectedName { get; set; } = GuiStrings.NoEncryption;
 
-    public Dictionary<string, AgsScheme.AgsKey> SelectedFileMap => Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName);
+    public Dictionary<string, AgsScheme.AgsKey> SelectedFileMap =>
+        Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName);
 }

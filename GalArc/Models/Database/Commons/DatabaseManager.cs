@@ -1,17 +1,21 @@
-using GalArc.Infrastructure.Logging;
-using GalArc.Infrastructure.Settings;
 using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using GalArc.Infrastructure.Logging;
+using GalArc.Infrastructure.Settings;
 
 namespace GalArc.Models.Database.Commons;
 
 internal static class DatabaseManager
 {
-    public static readonly string DefaultPath = Path.Combine(Environment.CurrentDirectory, "Database");
+    public static readonly string DefaultPath = Path.Combine(
+        Environment.CurrentDirectory,
+        "Database"
+    );
 
-    public static T LoadScheme<T>(JsonTypeInfo<T> typeInfo) where T : ArcScheme
+    public static T LoadScheme<T>(JsonTypeInfo<T> typeInfo)
+        where T : ArcScheme
     {
         try
         {
@@ -25,7 +29,9 @@ internal static class DatabaseManager
             T scheme = JsonSerializer.Deserialize(File.ReadAllText(filePath), typeInfo);
             if (scheme == null)
             {
-                Logger.Error($"Failed to deserialize {filePath} into {typeof(T).Name}. Use default scheme.");
+                Logger.Error(
+                    $"Failed to deserialize {filePath} into {typeof(T).Name}. Use default scheme."
+                );
             }
             return scheme;
         }

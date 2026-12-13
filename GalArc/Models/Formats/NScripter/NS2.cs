@@ -1,3 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Text;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -5,12 +11,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace GalArc.Models.Formats.NScripter;
 
@@ -50,7 +50,7 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
             while (ms.Position < dataOffset - 1)
             {
                 Ns2Entry entry = new();
-                br.ReadByte();              //skip "
+                br.ReadByte(); //skip "
                 entry.Path = Path.Combine(folderPath, br.ReadCString(0x22));
                 entry.Size = br.ReadUInt32();
                 entries.Add(entry);
@@ -99,7 +99,7 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
             dataOffset += 4;
             entries.Add(entry);
         }
-        dataOffset++;//'e'
+        dataOffset++; //'e'
         bw.Write(dataOffset);
         foreach (Ns2Entry entry in entries)
         {
@@ -123,6 +123,7 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
 internal partial class NScripterNS2UnpackOptions : ArcOptions
 {
     public readonly Ns2Scheme Scheme;
+
     public NScripterNS2UnpackOptions()
     {
         if (Design.IsDesignMode)

@@ -1,3 +1,9 @@
+using System;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Threading;
@@ -8,12 +14,6 @@ using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Infrastructure.Settings;
-using System;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace GalArc.ViewModels;
 
@@ -186,7 +186,8 @@ internal partial class StatusViewModel : ViewModelBase, IDisposable
                     if (!File.Exists(input))
                         throw new FileNotFoundException(MsgStrings.ErrorFileNotFound, input);
                     break;
-                case OperationType.Pack when !SettingsManager.Settings.PackFormat.IsSingleFileArchive:
+                case OperationType.Pack
+                    when !SettingsManager.Settings.PackFormat.IsSingleFileArchive:
                     if (!Directory.Exists(input))
                         throw new DirectoryNotFoundException(MsgStrings.ErrorDirNotFound);
                     break;
@@ -195,12 +196,15 @@ internal partial class StatusViewModel : ViewModelBase, IDisposable
         #endregion
 
         #region Execute Main Operation
-        Logger.Info(MsgStrings.StartingOperation, SettingsManager.Settings.Operation switch
-        {
-            OperationType.Unpack => MsgStrings.OperationUnpack,
-            OperationType.Pack => MsgStrings.OperationPack,
-            _ => throw new InvalidOperationException("Unknown operation type.")
-        });
+        Logger.Info(
+            MsgStrings.StartingOperation,
+            SettingsManager.Settings.Operation switch
+            {
+                OperationType.Unpack => MsgStrings.OperationUnpack,
+                OperationType.Pack => MsgStrings.OperationPack,
+                _ => throw new InvalidOperationException("Unknown operation type."),
+            }
+        );
         switch (SettingsManager.Settings.Operation)
         {
             case OperationType.Unpack:
@@ -212,9 +216,18 @@ internal partial class StatusViewModel : ViewModelBase, IDisposable
                         _cts.Token.ThrowIfCancellationRequested();
                         ProgressManager.SetValue(0);
                         ProgressManager.SetMax(0);
-                        string outputPath = SettingsManager.Settings.UnpackFormat.IsSingleFileArchive
-                            ? Path.Combine(SettingsManager.Settings.OutputPath, Path.GetFileName(inputPath) + ".out")
-                            : Path.Combine(SettingsManager.Settings.OutputPath, Path.GetFileNameWithoutExtension(inputPath));
+                        string outputPath = SettingsManager
+                            .Settings
+                            .UnpackFormat
+                            .IsSingleFileArchive
+                            ? Path.Combine(
+                                SettingsManager.Settings.OutputPath,
+                                Path.GetFileName(inputPath) + ".out"
+                            )
+                            : Path.Combine(
+                                SettingsManager.Settings.OutputPath,
+                                Path.GetFileNameWithoutExtension(inputPath)
+                            );
                         if (!SettingsManager.Settings.UnpackFormat.IsSingleFileArchive)
                         {
                             Directory.CreateDirectory(outputPath);

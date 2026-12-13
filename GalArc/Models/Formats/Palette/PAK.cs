@@ -1,9 +1,9 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.IO;
 using System.Linq;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Palette;
 

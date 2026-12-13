@@ -1,7 +1,7 @@
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Ethornell;
 
@@ -51,7 +51,7 @@ internal class DscDecoder : DecryptionBase
         int depth_nodes = 1;
         int depth = 0;
         int child_index = 0;
-        for (int n = 0; n < node_count;)
+        for (int n = 0; n < node_count; )
         {
             int huffman_nodes_index = child_index;
             child_index ^= 1;
@@ -59,7 +59,11 @@ internal class DscDecoder : DecryptionBase
             int depth_existed_nodes = 0;
             while (n < hcode.Length && hcode[n].Depth == depth)
             {
-                hnodes[nodes_index[huffman_nodes_index, depth_existed_nodes]] = new DscNode { IsParent = false, Code = hcode[n++].Code };
+                hnodes[nodes_index[huffman_nodes_index, depth_existed_nodes]] = new DscNode
+                {
+                    IsParent = false,
+                    Code = hcode[n++].Code,
+                };
                 depth_existed_nodes++;
             }
             int depth_nodes_to_create = depth_nodes - depth_existed_nodes;
@@ -95,8 +99,7 @@ internal class DscDecoder : DecryptionBase
                     case -1:
                         throw new EndOfStreamException();
                 }
-            }
-            while (hnodes[node_index].IsParent);
+            } while (hnodes[node_index].IsParent);
 
             int code = hnodes[node_index].Code;
             if (code >= 256)
@@ -192,7 +195,8 @@ internal class SdcDecoder : DecryptionBase
     public override byte[] Decode()
     {
         byte[] dec = new byte[size];
-        uint checksum = 0, checkxor = 0;
+        uint checksum = 0,
+            checkxor = 0;
         for (int i = 0; i < size; i++)
         {
             dec[i] = (byte)(input[i] - UpdateKey());
@@ -206,7 +210,7 @@ internal class SdcDecoder : DecryptionBase
 
         byte[] output = new byte[unpacked_size];
         int act_unpacked_size = 0;
-        for (int i = 0; i < size;)
+        for (int i = 0; i < size; )
         {
             if ((dec[i] & 0x80) != 0)
             {

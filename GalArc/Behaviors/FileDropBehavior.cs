@@ -1,16 +1,19 @@
+using System.Collections.Generic;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
-using System.Collections.Generic;
-using System.Windows.Input;
 
 namespace GalArc.Behaviors;
 
 internal static class FileDropBehavior
 {
     public static readonly AttachedProperty<ICommand> DropCommandProperty =
-        AvaloniaProperty.RegisterAttached<Control, ICommand>("DropCommand", typeof(FileDropBehavior));
+        AvaloniaProperty.RegisterAttached<Control, ICommand>(
+            "DropCommand",
+            typeof(FileDropBehavior)
+        );
 
     public static ICommand GetDropCommand(Control element)
     {
@@ -30,7 +33,9 @@ internal static class FileDropBehavior
 
     private static void OnDragOver(object sender, DragEventArgs e)
     {
-        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File)
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
     }
 
     private static void OnDrop(object sender, DragEventArgs e)

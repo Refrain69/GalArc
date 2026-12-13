@@ -1,10 +1,10 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.AVGEngine;
 
@@ -14,7 +14,32 @@ internal class GXP : ArcFormat
     public override string Description => "AVG Engine GXP Archive";
     public override bool CanWrite => true;
 
-    private static readonly byte[] KnownKey = [0x40, 0x21, 0x28, 0x38, 0xA6, 0x6E, 0x43, 0xA5, 0x40, 0x21, 0x28, 0x38, 0xA6, 0x43, 0xA5, 0x64, 0x3E, 0x65, 0x24, 0x20, 0x46, 0x6E, 0x74];
+    private static readonly byte[] KnownKey =
+    [
+        0x40,
+        0x21,
+        0x28,
+        0x38,
+        0xA6,
+        0x6E,
+        0x43,
+        0xA5,
+        0x40,
+        0x21,
+        0x28,
+        0x38,
+        0xA6,
+        0x43,
+        0xA5,
+        0x64,
+        0x3E,
+        0x65,
+        0x24,
+        0x20,
+        0x46,
+        0x6E,
+        0x74,
+    ];
 
     private static bool UseNameKey;
     private static byte[] NameKey = [];
@@ -91,7 +116,9 @@ internal class GXP : ArcFormat
             using BinaryWriter mw = new(ms);
             mw.Write(0);
             mw.Write(file.Length);
-            byte[] name = Encoding.Unicode.GetBytes(Path.GetRelativePath(folderPath, file.FullName).Replace('\\', '/'));
+            byte[] name = Encoding.Unicode.GetBytes(
+                Path.GetRelativePath(folderPath, file.FullName).Replace('\\', '/')
+            );
             mw.Write(name.Length / 2);
             mw.Write(new byte[8]);
             mw.Write(offset);

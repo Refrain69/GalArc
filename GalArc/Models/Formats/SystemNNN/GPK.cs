@@ -1,13 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.SystemNNN;
 
@@ -105,8 +105,13 @@ internal class GPK : ArcFormat, IPackConfigurable
         ProgressManager.SetMax(fileCount);
 
         string gpkPath = filePath;
-        string gtbPath = string.Equals(Path.GetExtension(filePath), ".gpk", StringComparison.OrdinalIgnoreCase) ?
-            Path.ChangeExtension(filePath, ".gtb") : filePath + ".gtb";
+        string gtbPath = string.Equals(
+            Path.GetExtension(filePath),
+            ".gpk",
+            StringComparison.OrdinalIgnoreCase
+        )
+            ? Path.ChangeExtension(filePath, ".gtb")
+            : filePath + ".gtb";
 
         using FileStream fs1 = File.Create(gtbPath);
         using FileStream fs2 = File.Create(gpkPath);
@@ -120,7 +125,8 @@ internal class GPK : ArcFormat, IPackConfigurable
         foreach (FileInfo file in files)
         {
             writer1.Write(offsetToNow);
-            offsetToNow = offsetToNow + (uint)Path.GetFileNameWithoutExtension(file.FullName).Length + 1;
+            offsetToNow =
+                offsetToNow + (uint)Path.GetFileNameWithoutExtension(file.FullName).Length + 1;
 
             byte[] buffer = File.ReadAllBytes(file.FullName);
             writer2.Write(buffer);

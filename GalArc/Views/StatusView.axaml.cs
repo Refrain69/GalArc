@@ -1,8 +1,8 @@
-using Avalonia.Controls;
-using Avalonia.Threading;
 using System;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace GalArc.Views;
 

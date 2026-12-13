@@ -7,13 +7,13 @@ namespace GalArc.Models.Utils;
 internal enum BitStreamEndianness
 {
     Msb,
-    Lsb
+    Lsb,
 }
 
 internal enum BitStreamMode
 {
     Read,
-    Write
+    Write,
 }
 
 internal sealed class BitStream : IDisposable
@@ -65,7 +65,11 @@ internal sealed class BitStream : IDisposable
     /// Used for resetting the stream.
     private readonly int originalPos;
 
-    public BitStream(Stream stream, BitStreamEndianness order = BitStreamEndianness.Msb, BitStreamMode mode = BitStreamMode.Read)
+    public BitStream(
+        Stream stream,
+        BitStreamEndianness order = BitStreamEndianness.Msb,
+        BitStreamMode mode = BitStreamMode.Read
+    )
     {
         BaseStream = stream ?? throw new ArgumentNullException(nameof(stream));
         this.endianness = order;
@@ -87,7 +91,10 @@ internal sealed class BitStream : IDisposable
         if (mode != BitStreamMode.Read)
             throw new InvalidOperationException("Stream is not in Read mode.");
         if (bitCount < 1 || bitCount > 32)
-            throw new ArgumentOutOfRangeException(nameof(bitCount), "Bit count must be between 1 and 32.");
+            throw new ArgumentOutOfRangeException(
+                nameof(bitCount),
+                "Bit count must be between 1 and 32."
+            );
 
         int result = 0;
 
@@ -103,9 +110,7 @@ internal sealed class BitStream : IDisposable
                 bitPosition = 0;
             }
 
-            int shift = endianness is BitStreamEndianness.Msb
-                ? 7 - bitPosition
-                : bitPosition;
+            int shift = endianness is BitStreamEndianness.Msb ? 7 - bitPosition : bitPosition;
             int bit = (currentByte >> shift) & 1;
 
             result = (result << 1) | bit;
@@ -127,9 +132,7 @@ internal sealed class BitStream : IDisposable
         if (bit != 0 && bit != 1)
             throw new ArgumentOutOfRangeException(nameof(bit), "Bit must be 0 or 1.");
 
-        int shift = endianness == BitStreamEndianness.Msb
-            ? 7 - bitPosition
-            : bitPosition;
+        int shift = endianness == BitStreamEndianness.Msb ? 7 - bitPosition : bitPosition;
         currentByte = (byte)((currentByte & ~(1 << shift)) | (bit << shift));
         bitPosition++;
 
@@ -153,7 +156,10 @@ internal sealed class BitStream : IDisposable
         if (bits == null || bits.Length == 0)
             return;
         if (bitCount < 1 || bitCount > bits.Length * 8)
-            throw new ArgumentOutOfRangeException(nameof(bitCount), "Bit count must be between 1 and the number of bits in the byte array.");
+            throw new ArgumentOutOfRangeException(
+                nameof(bitCount),
+                "Bit count must be between 1 and the number of bits in the byte array."
+            );
 
         int bitCountWritten = 0;
         int currentByteIndex = 0;
@@ -161,9 +167,8 @@ internal sealed class BitStream : IDisposable
 
         while (bitCountWritten < bitCount)
         {
-            int shift = endianness == BitStreamEndianness.Msb
-                ? 7 - currentBitIndex
-                : currentBitIndex;
+            int shift =
+                endianness == BitStreamEndianness.Msb ? 7 - currentBitIndex : currentBitIndex;
             int bit = (bits[currentByteIndex] >> shift) & 1;
             WriteBit(bit);
             bitCountWritten++;
@@ -189,7 +194,9 @@ internal sealed class BitStream : IDisposable
 
     public void WriteBits(bool[] bits)
     {
-        Debug.WriteLine("You are using bool[] as input. The BitStream will just traverse the array and write 1 for true and 0 for false regardless of the endianness.");
+        Debug.WriteLine(
+            "You are using bool[] as input. The BitStream will just traverse the array and write 1 for true and 0 for false regardless of the endianness."
+        );
         if (bits == null || bits.Length == 0)
             return;
         foreach (bool bit in bits)
@@ -215,9 +222,7 @@ internal sealed class BitStream : IDisposable
     {
         if (!is_disposed)
         {
-            if (disposing)
-            {
-            }
+            if (disposing) { }
 
             if (mode is BitStreamMode.Write && bitPosition > 0)
             {

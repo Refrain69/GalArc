@@ -1,8 +1,8 @@
+using System;
+using System.IO;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.IO;
 
 namespace GalArc.Models.Formats.Siglus;
 
@@ -27,7 +27,13 @@ internal class DAT : PCK
         }
         bool flag = br.ReadUInt32() == 1;
         entry.Data = br.ReadBytes((int)br.BaseStream.Length - 8);
-        byte[] key = flag ? (_unpackOptions.TryEachKey ? TryAllSchemes(entry, 1, _unpackOptions) : _unpackOptions.Key) : null;
+        byte[] key = flag
+            ? (
+                _unpackOptions.TryEachKey
+                    ? TryAllSchemes(entry, 1, _unpackOptions)
+                    : _unpackOptions.Key
+            )
+            : null;
 
         ProgressManager.SetMax(1);
         SiglusUtils.DecryptWithKey(entry.Data, key);

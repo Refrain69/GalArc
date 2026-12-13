@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
@@ -5,10 +9,6 @@ using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
 using ICSharpCode.SharpZipLib.Zip;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace GalArc.Models.Formats.Vinos;
 
@@ -27,9 +27,16 @@ internal class PKG : ArcFormat, IUnpackConfigurable
         bool is_encrypted = entries.Any(e => e.IsCrypted);
         if (is_encrypted)
         {
-            file.Password = _unpackOptions.SelectedKey != null && _unpackOptions.SelectedKey.TryGetValue(Path.GetFileName(filePath), out string pwd)
-                ? pwd
-                : throw new InvalidDataException("The archive is encrypted, but no password is provided.");
+            file.Password =
+                _unpackOptions.SelectedKey != null
+                && _unpackOptions.SelectedKey.TryGetValue(
+                    Path.GetFileName(filePath),
+                    out string pwd
+                )
+                    ? pwd
+                    : throw new InvalidDataException(
+                        "The archive is encrypted, but no password is provided."
+                    );
         }
         ProgressManager.SetMax(entries.Count);
         foreach (ZipEntry entry in entries)
@@ -73,7 +80,10 @@ internal partial class VinosPKGUnpackOptions : ArcOptions
     public partial Encoding Encoding { get; set; } = Encoding.UTF8;
 
     [ObservableProperty]
-    public partial IReadOnlyDictionary<string, Dictionary<string, string>> KnownSchemes { get; set; } = new Dictionary<string, Dictionary<string, string>>();
+    public partial IReadOnlyDictionary<
+        string,
+        Dictionary<string, string>
+    > KnownSchemes { get; set; } = new Dictionary<string, Dictionary<string, string>>();
 
     [ObservableProperty]
     public partial Dictionary<string, string> SelectedKey { get; set; }

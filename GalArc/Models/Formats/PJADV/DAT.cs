@@ -1,14 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace GalArc.Models.Formats.PJADV;
 
@@ -73,7 +73,11 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             fs.Position = entry.Offset;
             byte[] buffer = br.ReadBytes((int)entry.Size);
-            if (_unpackOptions.DecryptScripts && entry.Name.Contains("textdata") && buffer.Take(5).ToArray().SequenceEqual(ScriptMagic))
+            if (
+                _unpackOptions.DecryptScripts
+                && entry.Name.Contains("textdata")
+                && buffer.Take(5).ToArray().SequenceEqual(ScriptMagic)
+            )
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
                 DecryptScript(buffer);
@@ -121,7 +125,11 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (Entry entry in entries)
         {
             byte[] buffer = File.ReadAllBytes(entry.Path);
-            if (_packOptions.EncryptScripts && entry.Name.Contains("textdata") && buffer.Take(5).ToArray().SequenceEqual(ScriptMagic))
+            if (
+                _packOptions.EncryptScripts
+                && entry.Name.Contains("textdata")
+                && buffer.Take(5).ToArray().SequenceEqual(ScriptMagic)
+            )
             {
                 Logger.Debug(MsgStrings.Encrypting, entry.Name);
                 DecryptScript(buffer);

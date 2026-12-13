@@ -13,7 +13,10 @@ internal static class EmonUtils
 
         if (offset < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(offset), "Buffer offset should be non-negative.");
+            throw new ArgumentOutOfRangeException(
+                nameof(offset),
+                "Buffer offset should be non-negative."
+            );
         }
 
         if (buffer.Length - offset < length)

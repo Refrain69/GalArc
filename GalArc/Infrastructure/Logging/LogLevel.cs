@@ -4,5 +4,5 @@ internal enum LogLevel
 {
     Debug,
     Info,
-    Error
+    Error,
 }

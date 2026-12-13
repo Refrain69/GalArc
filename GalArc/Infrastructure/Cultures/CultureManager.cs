@@ -13,7 +13,11 @@ internal static class CultureManager
     private static readonly CultureInfo TraditionalChinese = new("zh-Hant");
 
     public static readonly IReadOnlyList<CultureInfo> SupportedCultures =
-        [DefaultCulture, SimplifiedChinese, TraditionalChinese];
+    [
+        DefaultCulture,
+        SimplifiedChinese,
+        TraditionalChinese,
+    ];
 
     public static CultureInfo InitCulture(CultureInfo culture)
     {
@@ -21,7 +25,7 @@ internal static class CultureManager
         {
             "zh-CN" => SimplifiedChinese,
             "zh-TW" or "zh-HK" or "zh-MO" => TraditionalChinese,
-            _ => SupportedCultures.Contains(culture) ? culture : DefaultCulture
+            _ => SupportedCultures.Contains(culture) ? culture : DefaultCulture,
         };
     }
 }

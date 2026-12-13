@@ -1,8 +1,8 @@
+using System.IO;
+using System.Text;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Ethornell;
 

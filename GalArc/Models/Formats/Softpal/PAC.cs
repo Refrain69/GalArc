@@ -1,14 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace GalArc.Models.Formats.Softpal;
 
@@ -65,7 +65,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (Entry entry in entries)
         {
             byte[] data = br.ReadBytes((int)entry.Size);
-            if (_unpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36)  //'$'
+            if (_unpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36) //'$'
             {
                 try
                 {
@@ -104,7 +104,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             long pos = fs.Position;
             fs.Position = entry.Offset;
             byte[] data = br.ReadBytes((int)entry.Size);
-            if (_unpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36)  //'$'
+            if (_unpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36) //'$'
             {
                 try
                 {
@@ -205,7 +205,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (string str in files)
         {
             byte[] buffer = File.ReadAllBytes(str);
-            if (_packOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36)  //'$'
+            if (_packOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36) //'$'
             {
                 try
                 {
@@ -262,7 +262,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (string str in files)
         {
             byte[] buffer = File.ReadAllBytes(str);
-            if (_packOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36)  //'$'
+            if (_packOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36) //'$'
             {
                 try
                 {
@@ -309,7 +309,9 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             if (str.Length > 0)
             {
                 char firstChar = Path.GetFileName(str)[0];
-                countDict[firstChar] = countDict.TryGetValue(firstChar, out int value) ? ++value : 1;
+                countDict[firstChar] = countDict.TryGetValue(firstChar, out int value)
+                    ? ++value
+                    : 1;
             }
         }
         return countDict;

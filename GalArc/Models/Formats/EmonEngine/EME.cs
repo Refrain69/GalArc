@@ -1,10 +1,10 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.EmonEngine;
 
@@ -134,7 +134,13 @@ internal class EME : ArcFormat
             //Combine part1data and part2data
             byte[] combinedData = new byte[entry.UnpackedSize];
             Buffer.BlockCopy(part1data, 0, combinedData, 0, part1data.Length);
-            Buffer.BlockCopy(part2data, 0, combinedData, part1data.Length, (int)(entry.UnpackedSize - part1data.Length));
+            Buffer.BlockCopy(
+                part2data,
+                0,
+                combinedData,
+                part1data.Length,
+                (int)(entry.UnpackedSize - part1data.Length)
+            );
 
             File.WriteAllBytes(entry.Path, combinedData);
             part1data = null;

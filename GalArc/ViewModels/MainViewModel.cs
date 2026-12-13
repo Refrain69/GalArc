@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,9 +12,6 @@ using GalArc.Infrastructure.Updates;
 using GalArc.Models.Formats.Commons;
 using GalArc.Services;
 using GalArc.Views;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
 
 namespace GalArc.ViewModels;
 
@@ -60,24 +60,30 @@ internal partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool MatchPaths { get; set; }
 
-    public string InputWatermark => SelectedOperation == OperationType.Unpack
-        ? GuiStrings.WaterInputFile
-        : SelectedPackFormat.IsSingleFileArchive ? GuiStrings.WaterInputFile : GuiStrings.WaterInputFolder;
+    public string InputWatermark =>
+        SelectedOperation == OperationType.Unpack ? GuiStrings.WaterInputFile
+        : SelectedPackFormat.IsSingleFileArchive ? GuiStrings.WaterInputFile
+        : GuiStrings.WaterInputFolder;
 
-    public string OutputWatermark => SelectedOperation == OperationType.Unpack
-        ? SelectedUnpackFormat.IsSingleFileArchive ? GuiStrings.WaterOutputFile : GuiStrings.WaterOutputFolder
-        : GuiStrings.WaterOutputFile;
+    public string OutputWatermark =>
+        SelectedOperation == OperationType.Unpack
+            ? SelectedUnpackFormat.IsSingleFileArchive
+                ? GuiStrings.WaterOutputFile
+                : GuiStrings.WaterOutputFolder
+            : GuiStrings.WaterOutputFile;
 
-    private ArcOptions UnpackFormatOptions => (SelectedUnpackFormat as IUnpackConfigurable)?.UnpackOptions;
+    private ArcOptions UnpackFormatOptions =>
+        (SelectedUnpackFormat as IUnpackConfigurable)?.UnpackOptions;
 
     private ArcOptions PackFormatOptions => (SelectedPackFormat as IPackConfigurable)?.PackOptions;
 
-    public ArcOptions FormatOptions => SelectedOperation switch
-    {
-        OperationType.Unpack => UnpackFormatOptions,
-        OperationType.Pack => PackFormatOptions,
-        _ => null,
-    };
+    public ArcOptions FormatOptions =>
+        SelectedOperation switch
+        {
+            OperationType.Unpack => UnpackFormatOptions,
+            OperationType.Pack => PackFormatOptions,
+            _ => null,
+        };
 
     public MainViewModel(IShowDialogService showDialogService)
     {
@@ -87,13 +93,18 @@ internal partial class MainViewModel : ViewModelBase
         UnpackFormats = ArcFormatProvider.GetFormats();
         PackFormats = ArcFormatProvider.GetWriteableFormats();
         SelectedOperation = SettingsManager.Settings.Operation;
-        SelectedUnpackFormat = UnpackFormats.Count > 0 ? UnpackFormats[SettingsManager.Settings.UnpackFormatIndex] : null;
-        SelectedPackFormat = PackFormats.Count > 0 ? PackFormats[SettingsManager.Settings.PackFormatIndex] : null;
+        SelectedUnpackFormat =
+            UnpackFormats.Count > 0
+                ? UnpackFormats[SettingsManager.Settings.UnpackFormatIndex]
+                : null;
+        SelectedPackFormat =
+            PackFormats.Count > 0 ? PackFormats[SettingsManager.Settings.PackFormatIndex] : null;
         ContinueOnError = SettingsManager.Settings.ContinueOnError;
         MatchPaths = SettingsManager.Settings.MatchPaths;
     }
 
-    public MainViewModel() : this(null) { }
+    public MainViewModel()
+        : this(null) { }
 
     [RelayCommand]
     private async Task BrowseInputAsync()
@@ -102,11 +113,17 @@ internal partial class MainViewModel : ViewModelBase
         {
             case OperationType.Unpack:
             {
-                IReadOnlyList<IStorageFile> resultFile = await App.Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()
-                {
-                    AllowMultiple = false,
-                    SuggestedStartLocation = await App.Top.StorageProvider.TryGetFolderFromPathAsync(Path.GetDirectoryName(InputPath))
-                });
+                IReadOnlyList<IStorageFile> resultFile =
+                    await App.Top.StorageProvider.OpenFilePickerAsync(
+                        new FilePickerOpenOptions()
+                        {
+                            AllowMultiple = false,
+                            SuggestedStartLocation =
+                                await App.Top.StorageProvider.TryGetFolderFromPathAsync(
+                                    Path.GetDirectoryName(InputPath)
+                                ),
+                        }
+                    );
                 if (resultFile?.Count > 0)
                 {
                     InputPath = resultFile[0].Path.LocalPath;
@@ -118,11 +135,17 @@ internal partial class MainViewModel : ViewModelBase
             {
                 if (SelectedPackFormat.IsSingleFileArchive)
                 {
-                    IReadOnlyList<IStorageFile> resultFile = await App.Top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()
-                    {
-                        AllowMultiple = false,
-                        SuggestedStartLocation = await App.Top.StorageProvider.TryGetFolderFromPathAsync(Path.GetDirectoryName(InputPath))
-                    });
+                    IReadOnlyList<IStorageFile> resultFile =
+                        await App.Top.StorageProvider.OpenFilePickerAsync(
+                            new FilePickerOpenOptions()
+                            {
+                                AllowMultiple = false,
+                                SuggestedStartLocation =
+                                    await App.Top.StorageProvider.TryGetFolderFromPathAsync(
+                                        Path.GetDirectoryName(InputPath)
+                                    ),
+                            }
+                        );
                     if (resultFile?.Count > 0)
                     {
                         InputPath = resultFile[0].Path.LocalPath;
@@ -130,12 +153,18 @@ internal partial class MainViewModel : ViewModelBase
                 }
                 else
                 {
-                    IReadOnlyList<IStorageFolder> resultFolder = await App.Top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
-                    {
-                        AllowMultiple = false,
-                        SuggestedFileName = Path.GetFileNameWithoutExtension(InputPath),
-                        SuggestedStartLocation = await App.Top.StorageProvider.TryGetFolderFromPathAsync(InputPath)
-                    });
+                    IReadOnlyList<IStorageFolder> resultFolder =
+                        await App.Top.StorageProvider.OpenFolderPickerAsync(
+                            new FolderPickerOpenOptions()
+                            {
+                                AllowMultiple = false,
+                                SuggestedFileName = Path.GetFileNameWithoutExtension(InputPath),
+                                SuggestedStartLocation =
+                                    await App.Top.StorageProvider.TryGetFolderFromPathAsync(
+                                        InputPath
+                                    ),
+                            }
+                        );
                     if (resultFolder?.Count > 0)
                     {
                         InputPath = resultFolder[0].Path.LocalPath;
@@ -153,12 +182,17 @@ internal partial class MainViewModel : ViewModelBase
         {
             case OperationType.Pack:
             {
-                IStorageFile resultFile = await App.Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions()
-                {
-                    DefaultExtension = SelectedPackFormat.Name,
-                    SuggestedFileName = Path.GetFileName(OutputPath),
-                    SuggestedStartLocation = await App.Top.StorageProvider.TryGetFolderFromPathAsync(Path.GetDirectoryName(OutputPath)),
-                });
+                IStorageFile resultFile = await App.Top.StorageProvider.SaveFilePickerAsync(
+                    new FilePickerSaveOptions()
+                    {
+                        DefaultExtension = SelectedPackFormat.Name,
+                        SuggestedFileName = Path.GetFileName(OutputPath),
+                        SuggestedStartLocation =
+                            await App.Top.StorageProvider.TryGetFolderFromPathAsync(
+                                Path.GetDirectoryName(OutputPath)
+                            ),
+                    }
+                );
                 if (resultFile != null)
                 {
                     OutputPath = resultFile.Path.LocalPath;
@@ -170,11 +204,16 @@ internal partial class MainViewModel : ViewModelBase
             {
                 if (SelectedUnpackFormat.IsSingleFileArchive)
                 {
-                    IStorageFile resultFile = await App.Top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions()
-                    {
-                        SuggestedFileName = Path.GetFileName(OutputPath) + ".out",
-                        SuggestedStartLocation = await App.Top.StorageProvider.TryGetFolderFromPathAsync(Path.GetDirectoryName(OutputPath)),
-                    });
+                    IStorageFile resultFile = await App.Top.StorageProvider.SaveFilePickerAsync(
+                        new FilePickerSaveOptions()
+                        {
+                            SuggestedFileName = Path.GetFileName(OutputPath) + ".out",
+                            SuggestedStartLocation =
+                                await App.Top.StorageProvider.TryGetFolderFromPathAsync(
+                                    Path.GetDirectoryName(OutputPath)
+                                ),
+                        }
+                    );
                     if (resultFile != null)
                     {
                         OutputPath = resultFile.Path.LocalPath;
@@ -182,11 +221,17 @@ internal partial class MainViewModel : ViewModelBase
                 }
                 else
                 {
-                    IReadOnlyList<IStorageFolder> resultFolder = await App.Top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
-                    {
-                        AllowMultiple = false,
-                        SuggestedStartLocation = await App.Top.StorageProvider.TryGetFolderFromPathAsync(OutputPath)
-                    });
+                    IReadOnlyList<IStorageFolder> resultFolder =
+                        await App.Top.StorageProvider.OpenFolderPickerAsync(
+                            new FolderPickerOpenOptions()
+                            {
+                                AllowMultiple = false,
+                                SuggestedStartLocation =
+                                    await App.Top.StorageProvider.TryGetFolderFromPathAsync(
+                                        OutputPath
+                                    ),
+                            }
+                        );
                     if (resultFolder?.Count >= 1)
                     {
                         OutputPath = resultFolder[0].Path.LocalPath;
@@ -292,28 +337,48 @@ internal partial class MainViewModel : ViewModelBase
                 else if (File.Exists(InputPath))
                 {
                     OutputPath = SelectedUnpackFormat.IsSingleFileArchive
-                        ? Path.Combine(Path.GetDirectoryName(InputPath), Path.GetFileName(InputPath) + ".out")
-                        : Path.Combine(Path.GetDirectoryName(InputPath), Path.GetFileNameWithoutExtension(InputPath));
+                        ? Path.Combine(
+                            Path.GetDirectoryName(InputPath),
+                            Path.GetFileName(InputPath) + ".out"
+                        )
+                        : Path.Combine(
+                            Path.GetDirectoryName(InputPath),
+                            Path.GetFileNameWithoutExtension(InputPath)
+                        );
                 }
                 break;
             case OperationType.Pack:
                 if (Directory.Exists(InputPath))
                 {
                     string path = InputPath.TrimEnd(Path.DirectorySeparatorChar);
-                    OutputPath = Path.Combine(Path.GetDirectoryName(path), Path.GetFileName(path) +
-                        (SelectedPackFormat != null ? "." + SelectedPackFormat.Name.ToLower() : string.Empty));
+                    OutputPath = Path.Combine(
+                        Path.GetDirectoryName(path),
+                        Path.GetFileName(path)
+                            + (
+                                SelectedPackFormat != null
+                                    ? "." + SelectedPackFormat.Name.ToLower()
+                                    : string.Empty
+                            )
+                    );
                 }
                 else if (File.Exists(InputPath) && SelectedPackFormat.IsSingleFileArchive)
                 {
-                    OutputPath = Path.Combine(Path.GetDirectoryName(InputPath), Path.GetFileNameWithoutExtension(InputPath));
+                    OutputPath = Path.Combine(
+                        Path.GetDirectoryName(InputPath),
+                        Path.GetFileNameWithoutExtension(InputPath)
+                    );
                 }
                 break;
         }
     }
 
-    private bool CanStart => !string.IsNullOrWhiteSpace(InputPath) &&
-        !string.IsNullOrWhiteSpace(OutputPath) &&
-        ((SelectedOperation is OperationType.Unpack && SelectedUnpackFormat != null) || (SelectedOperation is OperationType.Pack && SelectedPackFormat != null));
+    private bool CanStart =>
+        !string.IsNullOrWhiteSpace(InputPath)
+        && !string.IsNullOrWhiteSpace(OutputPath)
+        && (
+            (SelectedOperation is OperationType.Unpack && SelectedUnpackFormat != null)
+            || (SelectedOperation is OperationType.Pack && SelectedPackFormat != null)
+        );
 
     partial void OnInputPathChanged(string value)
     {

@@ -1,15 +1,15 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using GalArc.I18n;
-using GalArc.Infrastructure.Logging;
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GalArc.I18n;
+using GalArc.Infrastructure.Logging;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Artemis;
 
@@ -66,7 +66,7 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
         header.FileCount = br.ReadInt32();
         ProgressManager.SetMax(header.FileCount);
         // compute key
-        byte[] key = new byte[20];  // SHA1 hash of index
+        byte[] key = new byte[20]; // SHA1 hash of index
         if (header.Version == 8)
         {
             fs.Position = 7;
@@ -116,11 +116,7 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override void Pack(string folderPath, string filePath)
     {
         //init
-        Header header = new()
-        {
-            Version = _packOptions.Version,
-            PathLenSum = 0
-        };
+        Header header = new() { Version = _packOptions.Version, PathLenSum = 0 };
         List<PfsEntry> entries = [];
         string[] files = Directory.GetFiles(folderPath, "*", SearchOption.AllDirectories);
         string[] relativePaths = Utility.GetRelativePaths(files, folderPath);
@@ -144,7 +140,14 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
         switch (header.Version)
         {
             case 8:
-                header.IndexSize = (uint)(4 + (16 * header.FileCount) + header.PathLenSum + 4 + (8 * header.FileCount) + 12);
+                header.IndexSize = (uint)(
+                    4
+                    + (16 * header.FileCount)
+                    + header.PathLenSum
+                    + 4
+                    + (8 * header.FileCount)
+                    + 12
+                );
 
                 //write header
                 MemoryStream ms8 = new();
@@ -253,7 +256,14 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 return;
 
             case 6:
-                header.IndexSize = (uint)(4 + (16 * header.FileCount) + header.PathLenSum + 4 + (8 * header.FileCount) + 12);
+                header.IndexSize = (uint)(
+                    4
+                    + (16 * header.FileCount)
+                    + header.PathLenSum
+                    + 4
+                    + (8 * header.FileCount)
+                    + 12
+                );
                 //indexsize=(filecount)4byte+(pathlen+0x00000000+offset to begin+file size)16byte*filecount+pathlensum+(file count+1)4byte+8*filecount+(0x00000000)4byte*2+(offsettablebegin-0x7)4byte
 
                 //write header
@@ -268,7 +278,7 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 uint offset6 = header.IndexSize + 7;
                 foreach (PfsEntry file in entries)
                 {
-                    uint filenameSize = (uint)file.RelativePathLen;//use utf-8 for japanese character in file name
+                    uint filenameSize = (uint)file.RelativePathLen; //use utf-8 for japanese character in file name
                     writer6.Write(filenameSize);
                     writer6.Write(encoding.GetBytes(file.RelativePath));
                     writer6.Write(0); // reserved
@@ -279,13 +289,13 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
                 long posOffsetTable6 = ms6.Position;
                 int offsetCount6 = header.FileCount + 1;
-                writer6.Write(offsetCount6);//filecount + 1
+                writer6.Write(offsetCount6); //filecount + 1
                 uint total6 = 4;
 
                 //write table
                 foreach (PfsEntry file in entries)
                 {
-                    total6 = total6 + 4 + (uint)file.RelativePathLen;//use utf-8 for japanese character in file name
+                    total6 = total6 + 4 + (uint)file.RelativePathLen; //use utf-8 for japanese character in file name
                     uint posOffset = total6;
                     writer6.Write(posOffset);
                     writer6.Write(0); // reserved

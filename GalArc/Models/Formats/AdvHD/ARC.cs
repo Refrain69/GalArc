@@ -1,14 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace GalArc.Models.Formats.AdvHD;
 
@@ -66,7 +66,10 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             for (int j = 0; j < typeHeaders[i].FileCount; j++)
             {
                 Entry index = new();
-                index.Name = Encoding.ASCII.GetString(br.ReadBytes(13)).Replace("\0", string.Empty) + "." + typeHeaders[i].Extension;
+                index.Name =
+                    Encoding.ASCII.GetString(br.ReadBytes(13)).Replace("\0", string.Empty)
+                    + "."
+                    + typeHeaders[i].Extension;
                 index.Size = br.ReadUInt32();
                 index.Offset = br.ReadUInt32();
                 long pos = fs.Position;
@@ -118,9 +121,15 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             foreach (FileInfo file in d.GetFiles($"*{exts[i]}"))
             {
                 type_fileCount[i]++;
-                bwentry.Write(Encoding.ASCII.GetBytes(Path.GetFileNameWithoutExtension(file.Name).PadRight(length, '\0')));
+                bwentry.Write(
+                    Encoding.ASCII.GetBytes(
+                        Path.GetFileNameWithoutExtension(file.Name).PadRight(length, '\0')
+                    )
+                );
                 bwentry.Write((uint)file.Length);
-                bwentry.Write((uint)(4 + (12 * header.TypeCount) + (21 * header.FileCountAll) + msdata.Length));
+                bwentry.Write(
+                    (uint)(4 + (12 * header.TypeCount) + (21 * header.FileCountAll) + msdata.Length)
+                );
                 byte[] buffer = File.ReadAllBytes(file.FullName);
                 if (_packOptions.EncryptScripts && IsScriptFile(exts[i], 1))
                 {
@@ -243,7 +252,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         List<Action> actions =
         [
             () => UnpackV2(filePath, folderPath),
-            () => UnpackV1(filePath, folderPath)
+            () => UnpackV1(filePath, folderPath),
         ];
         foreach (Action action in actions)
         {
@@ -252,8 +261,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 action();
                 return;
             }
-            catch
-            { }
+            catch { }
         }
         throw new InvalidArchiveException();
     }

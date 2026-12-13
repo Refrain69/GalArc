@@ -1,11 +1,11 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Ethornell;
 
@@ -39,7 +39,9 @@ internal class ARC : ArcFormat, IPackConfigurable
         for (int i = 0; i < count; i++)
         {
             Entry entry = new();
-            entry.Name = ArcEncoding.Shift_JIS.GetString(br.ReadBytes(version == 1 ? 0x10 : 0x60)).TrimEnd('\0');
+            entry.Name = ArcEncoding
+                .Shift_JIS.GetString(br.ReadBytes(version == 1 ? 0x10 : 0x60))
+                .TrimEnd('\0');
             entry.Offset = br.ReadUInt32() + baseOffset;
             entry.Size = br.ReadUInt32();
             br.BaseStream.Position += version == 1 ? 8 : 0x18;

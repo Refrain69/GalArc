@@ -1,8 +1,8 @@
+using System;
+using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using GalArc.Infrastructure.Logging;
-using System;
-using System.Globalization;
 
 namespace GalArc.Converters;
 

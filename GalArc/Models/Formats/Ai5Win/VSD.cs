@@ -1,8 +1,8 @@
+using System.IO;
+using System.Text;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Ai5Win;
 
@@ -25,7 +25,9 @@ internal class VSD : ArcFormat
         ProgressManager.SetMax(1);
         fs.Position = offset;
         using SubStream ss = new(fs, offset, size, true);
-        using FileStream output = File.Create(Path.Combine(folderPath, Path.GetFileNameWithoutExtension(filePath) + ".mpg"));
+        using FileStream output = File.Create(
+            Path.Combine(folderPath, Path.GetFileNameWithoutExtension(filePath) + ".mpg")
+        );
         ss.CopyTo(output);
         ProgressManager.Progress();
     }

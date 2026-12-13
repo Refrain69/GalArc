@@ -1,11 +1,11 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
 
 namespace GalArc.Models.Formats.NextonLikeC;
 
@@ -56,8 +56,8 @@ internal class LST : ArcFormat
             entry.Offset = brLst.ReadUInt32();
             entry.Size = brLst.ReadUInt32();
             entry.Name = ArcEncoding.Shift_JIS.GetString(brLst.ReadBytes(64)).TrimEnd('\x02');
-            entry.Type = brLst.ReadByte() ^ lstKey;//only read one byte to convert to int
-            brLst.ReadBytes(3);//000000
+            entry.Type = brLst.ReadByte() ^ lstKey; //only read one byte to convert to int
+            brLst.ReadBytes(3); //000000
             l.Add(entry);
         }
 
@@ -70,7 +70,7 @@ internal class LST : ArcFormat
         {
             switch (l[i].Type)
             {
-                case 1://script
+                case 1: //script
                     byte[] bufferSCR = brArc.ReadBytes((int)l[i].Size);
                     for (int j = 0; j < bufferSCR.Length; j++)
                     {
@@ -80,12 +80,12 @@ internal class LST : ArcFormat
                     break;
 
                 case 2:
-                case 3://image
+                case 3: //image
                     byte[] bufferIMG = brArc.ReadBytes((int)l[i].Size);
                     File.WriteAllBytes(Path.Combine(folderPath, l[i].Name + ".PNG"), bufferIMG);
                     break;
 
-                case 4://audio
+                case 4: //audio
                     byte[] bufferAUD_WAV = brArc.ReadBytes((int)l[i].Size);
                     File.WriteAllBytes(Path.Combine(folderPath, l[i].Name + ".WAV"), bufferAUD_WAV);
                     break;
@@ -96,7 +96,9 @@ internal class LST : ArcFormat
                     break;
 
                 default:
-                    Logger.Info("Unrecognized file detected:" + l[i].Name + "Skip." + Environment.NewLine);
+                    Logger.Info(
+                        "Unrecognized file detected:" + l[i].Name + "Skip." + Environment.NewLine
+                    );
                     break;
             }
             ProgressManager.Progress();

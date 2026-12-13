@@ -1,13 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.NeXAS;
 
@@ -31,7 +31,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         Zlib,
         Zlib1,
         Zlib2,
-        Zstd = 7
+        Zstd = 7,
     }
 
     public static Array MethodValues => Enum.GetValues<Method>();
@@ -79,7 +79,10 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     switch (method)
                     {
                         case Method.Huffman:
-                            File.WriteAllBytes(entry.Path, HuffmanHelper.Decode(fileData, (int)entry.UnpackedSize));
+                            File.WriteAllBytes(
+                                entry.Path,
+                                HuffmanHelper.Decode(fileData, (int)entry.UnpackedSize)
+                            );
                             break;
                         case Method.Lzss:
                             File.WriteAllBytes(entry.Path, LzssHelper.Decompress(fileData));
@@ -100,7 +103,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     Logger.Debug(ex.Message);
                 }
             }
-            else    // No compression or unknown method
+            else // No compression or unknown method
             {
                 File.WriteAllBytes(entry.Path, fileData);
             }
@@ -209,7 +212,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             byte[] data = Reader.ReadBytes((int)entry.Size);
             for (int i = 0; i < 3; i++)
             {
-                data[i] = (byte)~data[i];   // not sure if this applies to all files, at least .grp files need this
+                data[i] = (byte)~data[i]; // not sure if this applies to all files, at least .grp files need this
             }
             File.WriteAllBytes(entry.Path, data);
             data = null;
@@ -230,7 +233,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         uint offset = (uint)fw.Position;
         if (_packOptions.Version == 1)
         {
-            bw.BaseStream.Position += indexLength;  // Reserve space for index
+            bw.BaseStream.Position += indexLength; // Reserve space for index
         }
         ProgressManager.SetMax(files.Length);
 

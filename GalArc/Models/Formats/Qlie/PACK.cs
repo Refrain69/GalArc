@@ -1,3 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -6,12 +12,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
 
 namespace GalArc.Models.Formats.Qlie;
 
@@ -55,7 +55,12 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         qheader.Magic = Encoding.ASCII.GetString(br.ReadBytes(16)).TrimEnd('\0');
         qheader.FileCount = br.ReadInt32();
         qheader.IndexOffset = br.ReadInt64();
-        if (!IsSaneCount(qheader.FileCount) || qheader.IndexOffset < 0 || qheader.IndexOffset >= fs.Length || !Regex.IsMatch(qheader.Magic, HeaderMagicPattern))
+        if (
+            !IsSaneCount(qheader.FileCount)
+            || qheader.IndexOffset < 0
+            || qheader.IndexOffset >= fs.Length
+            || !Regex.IsMatch(qheader.Magic, HeaderMagicPattern)
+        )
         {
             throw new InvalidDataException("Invalid header");
         }
@@ -81,7 +86,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             {
                 Magic = br.ReadBytes(32),
                 HashSize = br.ReadInt32(),
-                Key = br.ReadBytes(0x400)
+                Key = br.ReadBytes(0x400),
             };
             if (qkey.HashSize > fs.Length || qkey.HashSize < 0x44)
             {
@@ -134,10 +139,10 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 }
             }
         }
-    #endregion
+        #endregion
 
-    #region read entries
-    TryAgainWithEnc20:
+        #region read entries
+        TryAgainWithEnc20:
         try
         {
             fs.Position = qheader.IndexOffset;
@@ -201,7 +206,11 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             {
                 data = QlieEncryption.Decompress(data);
             }
-            if (need_common_key && !is_common_key_obtained && string.Equals(entry.Name, KeyFileName, StringComparison.OrdinalIgnoreCase))
+            if (
+                need_common_key
+                && !is_common_key_obtained
+                && string.Equals(entry.Name, KeyFileName, StringComparison.OrdinalIgnoreCase)
+            )
             {
                 //Optional: get & check key; check hash
                 //byte[] res_key = GetLocalKeyFromExe(input);
@@ -257,7 +266,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             bw.Write(data);
             QlieEntry entry = new();
             entry.Name = Path.GetRelativePath(folderPath, file.FullName);
-            entry.Hash = qenc.ComputeHash(data, data.Length);       // returns 0 for 1.0, 2.0
+            entry.Hash = qenc.ComputeHash(data, data.Length); // returns 0 for 1.0, 2.0
             entry.RawName = qenc.EncryptName(entry.Name, (int)entry.Hash);
             entry.Offset = baseOffset;
             entry.Size = (uint)data.Length;
@@ -285,14 +294,18 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             Magic = Encoding.ASCII.GetBytes(KeyMagic.PadRight(32, '\0')),
             HashSize = hashData.Length,
-            Key = new byte[0x400]
+            Key = new byte[0x400],
         };
         QlieEncryption.Encrypt(key.Magic, 32, 0);
         bw.Write(key.Magic);
         bw.Write(key.HashSize);
         bw.Write(key.Key);
         // Write header
-        bw.Write(Encoding.ASCII.GetBytes(string.Format(magic_pattern, _packOptions.Version).PadRight(16, '\0')));
+        bw.Write(
+            Encoding.ASCII.GetBytes(
+                string.Format(magic_pattern, _packOptions.Version).PadRight(16, '\0')
+            )
+        );
         bw.Write(entries.Count);
         bw.Write(baseOffset);
         //using (FileStream fwHash = File.Create(Path.ChangeExtension(filePath, "hash")))
@@ -343,7 +356,9 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     private static byte[] GetLocalKeyFromExe(string archive_path)
     {
         string exe_path = Path.GetDirectoryName(Path.GetDirectoryName(archive_path));
-        foreach (string file_path in Directory.GetFiles(exe_path, "*.exe", SearchOption.TopDirectoryOnly))
+        foreach (
+            string file_path in Directory.GetFiles(exe_path, "*.exe", SearchOption.TopDirectoryOnly)
+        )
         {
             using ResourceReader reader = new(file_path);
             byte[] key = reader.ReadResource("RESKEY");
@@ -356,27 +371,27 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     }
 }
 
-internal sealed class QlieHeader        // length: 0x1C
+internal sealed class QlieHeader // length: 0x1C
 {
     public string Magic { get; set; }
     public int FileCount { get; set; }
     public long IndexOffset { get; set; }
 }
 
-internal sealed class QlieKey           // length: 0x20 + 0x4 + 0x400 = 0x424
+internal sealed class QlieKey // length: 0x20 + 0x4 + 0x400 = 0x424
 {
     public byte[] Magic { get; set; }
     public int HashSize { get; set; }
-    public byte[] Key { get; set; }    // 0x400, 0x100 key + 0x300 padding
+    public byte[] Key { get; set; } // 0x400, 0x100 key + 0x300 padding
 }
 
 internal sealed class QlieEntry : PackedEntry
 {
     public byte[] RawName { get; set; }
     public new long Offset { get; set; }
-    public uint Hash { get; set; }          // for check, not necessary
+    public uint Hash { get; set; } // for check, not necessary
     public uint IsEncrypted { get; set; }
-    public byte[] CommmonKey { get; set; }  // length: 0x40
+    public byte[] CommmonKey { get; set; } // length: 0x40
     public uint Key { get; set; }
     public ushort NameLength { get; set; }
     public uint NameHash { get; set; }
@@ -426,7 +441,10 @@ internal partial class QliePACKPackOptions : ArcOptions
     public partial string Version { get; set; } = "3.1";
 
     [ObservableProperty]
-    public partial IReadOnlyList<string> Versions { get; set; } = [/*"1.0", "2.0", "3.0", */"3.1"];
+    public partial IReadOnlyList<string> Versions { get; set; } =
+    [ /*"1.0", "2.0", "3.0", */
+        "3.1",
+    ];
 
     [ObservableProperty]
     public partial string HashVersion { get; set; } = "1.4";

@@ -5,5 +5,5 @@ internal enum ProgressAction
     Progress,
     SetMax,
     SetValue,
-    Finish
+    Finish,
 }

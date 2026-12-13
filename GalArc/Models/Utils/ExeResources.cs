@@ -5,7 +5,11 @@ namespace GalArc.Models.Utils;
 
 internal sealed class ResourceReader(string path) : IDisposable
 {
-    private readonly IntPtr hModule = NativeMethods.LoadLibraryEx(path, IntPtr.Zero, NativeMethods.LOAD_LIBRARY_AS_DATAFILE);
+    private readonly IntPtr hModule = NativeMethods.LoadLibraryEx(
+        path,
+        IntPtr.Zero,
+        NativeMethods.LOAD_LIBRARY_AS_DATAFILE
+    );
 
     public byte[] ReadResource(string name, string type)
     {

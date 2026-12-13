@@ -1,12 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Escude;
 
@@ -42,7 +42,7 @@ internal class BIN : ArcFormat, IPackConfigurable
         {
             br.BaseStream.Position = entry.Offset;
             byte[] data = br.ReadBytes((int)entry.Size);
-            if (BitConverter.ToUInt32(data, 0) == 0x00706361)  // "acp\0"
+            if (BitConverter.ToUInt32(data, 0) == 0x00706361) // "acp\0"
             {
                 entry.UnpackedSize = BigEndian.Convert(BitConverter.ToUInt32(data, 4));
                 byte[] raw = new byte[data.Length - 8];
@@ -116,7 +116,10 @@ internal class BIN : ArcFormat, IPackConfigurable
                         {
                             prefix_code -= 259;
                             int offset = dic[prefix_code];
-                            int count = Math.Min(unpacked_size - dst_pos, dic[prefix_code + 1] - offset + 1);
+                            int count = Math.Min(
+                                unpacked_size - dst_pos,
+                                dic[prefix_code + 1] - offset + 1
+                            );
                             Binary.CopyOverlapped(output, offset, dst_pos, count);
                             dst_pos += count;
                         }
@@ -343,7 +346,8 @@ internal class BIN : ArcFormat, IPackConfigurable
 internal partial class EscudeBINPackOptions : ArcOptions
 {
     [ObservableProperty]
-    public partial IReadOnlyList<string> Versions { get; set; } = ["ACPXPK01", "ESC-ARC1", "ESC-ARC2"];
+    public partial IReadOnlyList<string> Versions { get; set; } =
+    ["ACPXPK01", "ESC-ARC1", "ESC-ARC2"];
 
     [ObservableProperty]
     public partial string Version { get; set; } = "ACPXPK01";

@@ -1,8 +1,8 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Utils;
 using System;
 using System.IO;
 using System.Text;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.GsPack;
 

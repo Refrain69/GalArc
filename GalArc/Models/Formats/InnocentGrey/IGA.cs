@@ -1,12 +1,12 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.InnocentGrey;
 
@@ -17,7 +17,8 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override bool CanWrite => true;
 
     private InnocentGreyIGAUnpackOptions _unpackOptions;
-    public virtual ArcOptions UnpackOptions => _unpackOptions ??= new InnocentGreyIGAUnpackOptions();
+    public virtual ArcOptions UnpackOptions =>
+        _unpackOptions ??= new InnocentGreyIGAUnpackOptions();
 
     private InnocentGreyIGAPackOptions _packOptions;
     public virtual ArcOptions PackOptions => _packOptions ??= new InnocentGreyIGAPackOptions();
@@ -62,7 +63,10 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         for (int i = 0; i < entries.Count; i++)
         {
             InnoIgaEntry entry = entries[i];
-            uint thisNameLen = i + 1 < entries.Count ? entries[i + 1].NameOffset - entries[i].NameOffset : nameIndexSize - entries[i].NameOffset;
+            uint thisNameLen =
+                i + 1 < entries.Count
+                    ? entries[i + 1].NameOffset - entries[i].NameOffset
+                    : nameIndexSize - entries[i].NameOffset;
 
             entry.Name = VarInt.UnpackString(br, thisNameLen);
             entry.DataOffset += (uint)endName;
@@ -74,7 +78,8 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
             fs.Position = entry.DataOffset;
             byte[] buffer = new byte[entry.Size];
             br.Read(buffer, 0, (int)entry.Size);
-            int key = _unpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
+            int key =
+                _unpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
             if (key != 0)
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
@@ -94,7 +99,7 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         using FileStream fw = File.Create(filePath);
         using BinaryWriter bw = new(fw);
         bw.Write(Encoding.ASCII.GetBytes(Magic));
-        bw.Write(0);    // don't know accurate value , set to 0
+        bw.Write(0); // don't know accurate value , set to 0
         bw.Write(2);
         bw.Write(2);
         List<InnoIgaEntry> l = [];
@@ -140,7 +145,8 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (InnoIgaEntry entry in l)
         {
             byte[] buffer = File.ReadAllBytes(Path.Combine(folderPath, entry.Name));
-            int key = _packOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
+            int key =
+                _packOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
             if (key != 0)
             {
                 Logger.Debug(MsgStrings.Encrypting, entry.Name);

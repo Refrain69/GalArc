@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -6,17 +10,14 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text.RegularExpressions;
 
 namespace GalArc.Models.Formats.Seraph;
 
 internal class DAT : ArcFormat, IUnpackConfigurable
 {
     public override string Name => "DAT";
-    public override string Description => "Seraph DAT Archive (ArchPac.dat, ScnPac.dat, Voice*.dat)";
+    public override string Description =>
+        "Seraph DAT Archive (ArchPac.dat, ScnPac.dat, Voice*.dat)";
 
     private SeraphDATUnpackOptions _unpackOptions;
     public ArcOptions UnpackOptions => _unpackOptions ??= new SeraphDATUnpackOptions();
@@ -37,7 +38,6 @@ internal class DAT : ArcFormat, IUnpackConfigurable
     private List<SeraphGroup> Groups { get; } = new List<SeraphGroup>(0x40);
 
     private HashSet<long> Indices { get; } = [];
-
 
     public override void Unpack(string filePath, string folderPath)
     {
@@ -83,7 +83,8 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
     private void FilterPossibleIndexArchPac(BinaryReader br)
     {
-        int thisByte, lastByte = 0;
+        int thisByte,
+            lastByte = 0;
         long maxOffset = br.BaseStream.Length;
         for (uint i = 0; i < maxOffset; i++)
         {
@@ -117,7 +118,9 @@ internal class DAT : ArcFormat, IUnpackConfigurable
         }
         else
         {
-            throw new InvalidOperationException("Brutal forcing failed. Try specifying the index offset manually.");
+            throw new InvalidOperationException(
+                "Brutal forcing failed. Try specifying the index offset manually."
+            );
         }
     }
 
@@ -139,7 +142,11 @@ internal class DAT : ArcFormat, IUnpackConfigurable
             SeraphGroup group = new();
             group.Offset = br.ReadUInt32();
             group.FileCount = br.ReadInt32();
-            if (group.FileCount <= 0 || group.FileCount > fileCount || group.Offset > br.BaseStream.Length)
+            if (
+                group.FileCount <= 0
+                || group.FileCount > fileCount
+                || group.Offset > br.BaseStream.Length
+            )
             {
                 return false;
             }
@@ -164,7 +171,9 @@ internal class DAT : ArcFormat, IUnpackConfigurable
                 entry.Name = $"{i}-{j:D5}.cts";
                 Groups[i].Entries.Add(entry);
             }
-            baseOffset = Groups[i].Entries[Groups[i].FileCount - 1].Offset + Groups[i].Entries[Groups[i].FileCount - 1].Size;
+            baseOffset =
+                Groups[i].Entries[Groups[i].FileCount - 1].Offset
+                + Groups[i].Entries[Groups[i].FileCount - 1].Size;
         }
         Logger.Info($"{MsgStrings.IndexOffset}: {indexOffset:X8}");
         ProgressManager.SetMax(fileCount);
@@ -381,13 +390,16 @@ internal class DAT : ArcFormat, IUnpackConfigurable
                 src += count;
             }
         }
-        return dst == unpacked_size ? output : throw new InvalidDataException("Output size mismatch");
+        return dst == unpacked_size
+            ? output
+            : throw new InvalidDataException("Output size mismatch");
     }
 }
 
 internal partial class SeraphDATUnpackOptions : ArcOptions
 {
     public readonly SeraphScheme Scheme;
+
     public SeraphDATUnpackOptions()
     {
         if (Design.IsDesignMode)

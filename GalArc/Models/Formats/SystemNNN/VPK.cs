@@ -1,10 +1,10 @@
+using System;
+using System.IO;
+using System.Text;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
-using System;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.SystemNNN;
 
@@ -37,7 +37,10 @@ internal class VPK : ArcFormat
         for (int i = 1; i < filecount; i++)
         {
             Entry entry = new();
-            entry.Path = Path.Combine(folderPath, Encoding.UTF8.GetString(br1.ReadBytes(8)) + ".vaw");
+            entry.Path = Path.Combine(
+                folderPath,
+                Encoding.UTF8.GetString(br1.ReadBytes(8)) + ".vaw"
+            );
             uint size1 = br1.ReadUInt32();
             fs1.Seek(8, SeekOrigin.Current);
             uint size2 = br1.ReadUInt32();
@@ -74,8 +77,13 @@ internal class VPK : ArcFormat
         int filecount = files.Length;
 
         string vpkPath = filePath;
-        string vtbPath = string.Equals(Path.GetExtension(filePath), ".vpk", StringComparison.OrdinalIgnoreCase) ?
-            Path.ChangeExtension(filePath, ".vtb") : filePath + ".vtb";
+        string vtbPath = string.Equals(
+            Path.GetExtension(filePath),
+            ".vpk",
+            StringComparison.OrdinalIgnoreCase
+        )
+            ? Path.ChangeExtension(filePath, ".vtb")
+            : filePath + ".vtb";
 
         using FileStream fs1 = File.Create(vtbPath);
         using FileStream fs2 = File.Create(vpkPath);

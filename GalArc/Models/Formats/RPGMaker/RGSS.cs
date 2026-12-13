@@ -1,13 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.RPGMaker;
 
@@ -109,7 +109,10 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
             uint fileSize = br.ReadUInt32() ^ key;
             uint thisKey = br.ReadUInt32() ^ key;
             uint nameLen = br.ReadUInt32() ^ key;
-            string fullPath = Path.Combine(folderPath, Encoding.UTF8.GetString(DecryptName(br.ReadBytes((int)nameLen), key)));
+            string fullPath = Path.Combine(
+                folderPath,
+                Encoding.UTF8.GetString(DecryptName(br.ReadBytes((int)nameLen), key))
+            );
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
             long pos = fs.Position;
             fs.Position = dataOffset;
@@ -213,7 +216,7 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
     private static void DecryptData(byte[] data, KeyGen keygen)
     {
         uint key = keygen.Compute();
-        for (int i = 0; i < data.Length;)
+        for (int i = 0; i < data.Length; )
         {
             data[i] ^= (byte)(key >> (i << 3));
             i++;

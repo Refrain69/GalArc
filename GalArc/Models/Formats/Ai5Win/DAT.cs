@@ -1,6 +1,6 @@
+using System.IO;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Utils;
-using System.IO;
 
 namespace GalArc.Models.Formats.Ai5Win;
 

@@ -7,10 +7,7 @@ internal sealed class Adler32
 
     public uint Checksum
     {
-        get
-        {
-            return (_b << 16) | _a;
-        }
+        get { return (_b << 16) | _a; }
     }
 
     private const int Modulus = 65521;

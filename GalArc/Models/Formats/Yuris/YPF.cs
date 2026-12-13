@@ -1,12 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.Collections.Generic;
-using System.IO;
 
 namespace GalArc.Models.Formats.Yuris;
 
@@ -48,10 +48,100 @@ internal class YPF : ArcFormat, IUnpackConfigurable
     private bool IsFirstGuessYst = true;
     private string FolderPath;
 
-    private static readonly byte[] Table1 = [0x09, 0x0B, 0x0D, 0x13, 0x15, 0x1B, 0x20, 0x23, 0x26, 0x29, 0x2C, 0x2F, 0x2E, 0x32];
-    private static readonly byte[] Table2 = [0x0C, 0x10, 0x11, 0x19, 0x1C, 0x1E, 0x09, 0x0B, 0x0D, 0x13, 0x15, 0x1B, 0x20, 0x23, 0x26, 0x29, 0x2C, 0x2F, 0x2E, 0x32];
-    private static readonly byte[] Table3 = [0x03, 0x48, 0x06, 0x35, 0x0C, 0x10, 0x11, 0x19, 0x1C, 0x1E, 0x09, 0x0B, 0x0D, 0x13, 0x15, 0x1B, 0x20, 0x23, 0x26, 0x29, 0x2C, 0x2F, 0x2E, 0x32];
-    private static readonly byte[] Table0x1F4 = [0x3, 0xA, 0x6, 0x35, 0xC, 0x10, 0x11, 0x18, 0x1C, 0x1E, 0x9, 0xB, 0xD, 0x13, 0x15, 0x1B, 0x20, 0x23, 0x26, 0x29, 0x2C, 0x2F, 0x14, 0x2E];
+    private static readonly byte[] Table1 =
+    [
+        0x09,
+        0x0B,
+        0x0D,
+        0x13,
+        0x15,
+        0x1B,
+        0x20,
+        0x23,
+        0x26,
+        0x29,
+        0x2C,
+        0x2F,
+        0x2E,
+        0x32,
+    ];
+    private static readonly byte[] Table2 =
+    [
+        0x0C,
+        0x10,
+        0x11,
+        0x19,
+        0x1C,
+        0x1E,
+        0x09,
+        0x0B,
+        0x0D,
+        0x13,
+        0x15,
+        0x1B,
+        0x20,
+        0x23,
+        0x26,
+        0x29,
+        0x2C,
+        0x2F,
+        0x2E,
+        0x32,
+    ];
+    private static readonly byte[] Table3 =
+    [
+        0x03,
+        0x48,
+        0x06,
+        0x35,
+        0x0C,
+        0x10,
+        0x11,
+        0x19,
+        0x1C,
+        0x1E,
+        0x09,
+        0x0B,
+        0x0D,
+        0x13,
+        0x15,
+        0x1B,
+        0x20,
+        0x23,
+        0x26,
+        0x29,
+        0x2C,
+        0x2F,
+        0x2E,
+        0x32,
+    ];
+    private static readonly byte[] Table0x1F4 =
+    [
+        0x3,
+        0xA,
+        0x6,
+        0x35,
+        0xC,
+        0x10,
+        0x11,
+        0x18,
+        0x1C,
+        0x1E,
+        0x9,
+        0xB,
+        0xD,
+        0x13,
+        0x15,
+        0x1B,
+        0x20,
+        0x23,
+        0x26,
+        0x29,
+        0x2C,
+        0x2F,
+        0x14,
+        0x2E,
+    ];
     private static readonly List<byte[]> Tables = [Table3, Table2, Table1];
     private static readonly string[] TableNames = ["Table3", "Table2", "Table1"];
     private static readonly List<int> ExtraLens = [8, 4, 0];
@@ -87,12 +177,16 @@ internal class YPF : ArcFormat, IUnpackConfigurable
                 }
                 catch (InvalidDataException)
                 {
-                    entry.Data = Snappy.Decompress(entry.Data);     // Game: まじかりっく⇔スカイハイ
+                    entry.Data = Snappy.Decompress(entry.Data); // Game: まじかりっく⇔スカイハイ
                 }
             }
             Directory.CreateDirectory(Path.GetDirectoryName(entry.Path));
-            if (_unpackOptions.DecryptScripts && Path.GetExtension(entry.Path) == ".ybn"
-                && entry.Data.Length >= 4 && BitConverter.ToUInt32(entry.Data, 0) == 0x42545359)
+            if (
+                _unpackOptions.DecryptScripts
+                && Path.GetExtension(entry.Path) == ".ybn"
+                && entry.Data.Length >= 4
+                && BitConverter.ToUInt32(entry.Data, 0) == 0x42545359
+            )
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
                 entry.Data = TryDecryptScript(entry.Data);
@@ -111,15 +205,16 @@ internal class YPF : ArcFormat, IUnpackConfigurable
             {
                 scheme.Table = table;
                 scheme.ExtraLen = length;
-                Logger.Debug($"Try {TableNames[Tables.IndexOf(table)]} , Extra Length = {length}……");
+                Logger.Debug(
+                    $"Try {TableNames[Tables.IndexOf(table)]} , Extra Length = {length}……"
+                );
                 try
                 {
                     Reset();
                     ReadIndex(br, fileCount);
                     return;
                 }
-                catch
-                { }
+                catch { }
             }
         }
         if (version == 0x1F4)
@@ -171,7 +266,9 @@ internal class YPF : ArcFormat, IUnpackConfigurable
     private int DecryptNameLength(byte len)
     {
         int pos = Array.IndexOf(scheme.Table, len);
-        return pos == -1 ? len : (pos & 1) != 0 ? scheme.Table[pos - 1] : scheme.Table[pos + 1];
+        return pos == -1 ? len
+            : (pos & 1) != 0 ? scheme.Table[pos - 1]
+            : scheme.Table[pos + 1];
     }
 
     private void DecryptName(byte[] name)
@@ -193,14 +290,24 @@ internal class YPF : ArcFormat, IUnpackConfigurable
         try
         {
             FindXorKey(script, false);
-            result = DecryptNewScript(script, BitConverter.ToUInt32(script, 12), BitConverter.ToUInt32(script, 16), BitConverter.ToUInt32(script, 20), BitConverter.ToUInt32(script, 24));
+            result = DecryptNewScript(
+                script,
+                BitConverter.ToUInt32(script, 12),
+                BitConverter.ToUInt32(script, 16),
+                BitConverter.ToUInt32(script, 20),
+                BitConverter.ToUInt32(script, 24)
+            );
         }
         catch
         {
             try
             {
                 FindXorKey(script, true);
-                result = DecryptOldScript(script, BitConverter.ToUInt32(script, 8), BitConverter.ToUInt32(script, 12));
+                result = DecryptOldScript(
+                    script,
+                    BitConverter.ToUInt32(script, 8),
+                    BitConverter.ToUInt32(script, 12)
+                );
             }
             catch
             {

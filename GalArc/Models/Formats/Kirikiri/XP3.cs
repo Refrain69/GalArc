@@ -1,13 +1,13 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using GalArc.Infrastructure.Logging;
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GalArc.Infrastructure.Logging;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Kirikiri;
 
@@ -56,7 +56,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
         byte[] Index;
         switch (br.ReadByte())
         {
-            case 0:                    //index uncompressed
+            case 0: //index uncompressed
                 long indexSize = br.ReadInt64();
                 Index = br.ReadBytes((int)indexSize);
                 if (fs.Position != new FileInfo(filePath).Length)
@@ -65,7 +65,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
                 }
                 break;
 
-            case 1:                    //index compressed
+            case 1: //index compressed
                 long packedIndexSize = br.ReadInt64();
                 long unpackedIndexSize = br.ReadInt64();
                 byte[] packedIndex = br.ReadBytes((int)packedIndexSize);
@@ -115,7 +115,9 @@ internal class XP3 : ArcFormat, IPackConfigurable
                             entry.UnpackedSize = brIndex.ReadUInt64();
                             entry.PackedSize = brIndex.ReadUInt64();
                             ushort fileNameLen = brIndex.ReadUInt16();
-                            entry.RelativePath = Encoding.Unicode.GetString(brIndex.ReadBytes(fileNameLen * 2));
+                            entry.RelativePath = Encoding.Unicode.GetString(
+                                brIndex.ReadBytes(fileNameLen * 2)
+                            );
                             entry.FullPath = Path.Combine(folderPath, entry.RelativePath);
                             brIndex.BaseStream.Position = secEnd;
                             break;
@@ -173,7 +175,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
             bw.Write((byte)0x80);
             bw.Write((long)0);
         }
-        bw.Write((long)0);//index offset to 0x00
+        bw.Write((long)0); //index offset to 0x00
 
         DirectoryInfo d = new(folderPath);
         FileInfo[] files = d.GetFiles("*", SearchOption.AllDirectories);
@@ -234,8 +236,8 @@ internal class XP3 : ArcFormat, IPackConfigurable
             bw.Write((byte)1);
             byte[] compressedIndex = ZlibHelper.Compress(ms.ToArray());
             long comLen = compressedIndex.Length;
-            bw.Write(comLen);           //8
-            bw.Write(uncomLen);         //8
+            bw.Write(comLen); //8
+            bw.Write(uncomLen); //8
             bw.Write(compressedIndex);
             indexOffset = xp3Stream.Length - 8 - 1 - 8 - comLen;
         }

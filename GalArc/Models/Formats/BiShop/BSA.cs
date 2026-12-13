@@ -1,13 +1,13 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using GalArc.Infrastructure.Logging;
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GalArc.Infrastructure.Logging;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.BiShop;
 
@@ -76,7 +76,10 @@ internal class BSA : ArcFormat, IPackConfigurable
         fs.Seek(indexOffset, SeekOrigin.Begin);
         for (int i = 0; i < fileCount; i++)
         {
-            string path = Path.Combine(folderPath, ArcEncoding.Shift_JIS.GetString(br.ReadBytes(32)).TrimEnd('\0'));
+            string path = Path.Combine(
+                folderPath,
+                ArcEncoding.Shift_JIS.GetString(br.ReadBytes(32)).TrimEnd('\0')
+            );
             uint dataOffset = br.ReadUInt32();
             uint dataSize = br.ReadUInt32();
             long pos = fs.Position;

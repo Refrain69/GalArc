@@ -1,9 +1,9 @@
-using GalArc.I18n;
-using GalArc.Infrastructure.Settings;
 using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Reflection;
+using GalArc.I18n;
+using GalArc.Infrastructure.Settings;
 
 namespace GalArc.Infrastructure.Logging;
 
@@ -16,8 +16,11 @@ internal static class Logger
         Directory.CreateDirectory(Path.GetDirectoryName(DefaultPath));
     }
 
-    public static readonly string DefaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        Assembly.GetExecutingAssembly().GetName().Name, "log.txt");
+    public static readonly string DefaultPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        Assembly.GetExecutingAssembly().GetName().Name,
+        "log.txt"
+    );
 
     private static readonly ConcurrentQueue<LogEntry> _logQueue = new();
 
@@ -74,5 +77,6 @@ internal static class Logger
         }
     }
 
-    public static void ShowVersion(string extension, object version) => Info(MsgStrings.ValidArchiveDetected, extension, version);
+    public static void ShowVersion(string extension, object version) =>
+        Info(MsgStrings.ValidArchiveDetected, extension, version);
 }

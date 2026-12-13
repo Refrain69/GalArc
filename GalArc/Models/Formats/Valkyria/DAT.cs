@@ -1,9 +1,9 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Valkyria;
 
@@ -45,7 +45,9 @@ internal class DAT : ArcFormat
                 entry.Size = br.ReadUInt32();
                 if (entry.Offset + entry.Size > fs.Length)
                 {
-                    throw new InvalidDataException($"Invalid file placement: {entry.Name} at offset {entry.Offset} with size {entry.Size}");
+                    throw new InvalidDataException(
+                        $"Invalid file placement: {entry.Name} at offset {entry.Offset} with size {entry.Size}"
+                    );
                 }
 
                 entries.Add(entry);

@@ -13,16 +13,19 @@ internal sealed class LzssSettings
     /// </summary>
     /// "N" in the original code. Original value is 0x1000.
     public int FrameSize { get; set; } = 0x1000;
+
     /// <summary>
     /// The value used to fill the sliding window.
     /// </summary>
     /// Original value is 0x20.
     public byte FrameFill { get; set; } = 0x20;
+
     /// <summary>
     /// Maximum match length.
     /// </summary>
     /// "F" in the original code. Original value is 0x12.
     public int MaxMatchLength { get; set; } = 0x12;
+
     /// <summary>
     /// Minimum match length.
     /// </summary>
@@ -60,16 +63,19 @@ internal sealed class LzssStream : Stream
     /// <para>Default value is 4096.</para>
     /// </summary>
     private int WindowSize => _settings.FrameSize;
+
     /// <summary>
     /// Gets a byte value represents an ASCII char to fill the array.
     /// <para>Default value is 0x20 (White space).</para>
     /// </summary>
     private byte CharFiller => _settings.FrameFill;
+
     /// <summary>
     /// Gets the upper limit for the length of match.
     /// <para>Default value is 18.</para>
     /// </summary>
     private int MaxMatchLength => _settings.MaxMatchLength;
+
     /// <summary>
     /// Gets the value of triggering threshold if the match length is greater than whom should be encoded.
     /// <para>Default value is 2.</para>
@@ -89,7 +95,8 @@ internal sealed class LzssStream : Stream
     /// <para>-or-</para>
     /// <see cref="CompressionMode"/> is <see cref="CompressionMode.Decompress"/> and <see cref="CanRead"/> is <c>false</c>.
     /// </exception>
-    public LzssStream(Stream stream, CompressionMode mode) : this(stream, mode, new LzssSettings(), false) { }
+    public LzssStream(Stream stream, CompressionMode mode)
+        : this(stream, mode, new LzssSettings(), false) { }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LzssStream"/> class by using the specified stream and compression mode, and optionally leaves the stream open.
@@ -122,7 +129,10 @@ internal sealed class LzssStream : Stream
             case CompressionMode.Decompress:
                 if (!BaseStream.CanRead)
                 {
-                    throw new ArgumentException("mode is CompressionMode.Decompress and CanRead is false.", nameof(stream));
+                    throw new ArgumentException(
+                        "mode is CompressionMode.Decompress and CanRead is false.",
+                        nameof(stream)
+                    );
                 }
 
                 break;
@@ -130,7 +140,10 @@ internal sealed class LzssStream : Stream
 
                 if (!BaseStream.CanWrite)
                 {
-                    throw new ArgumentException("mode is CompressionMode.Compress and CanWrite is false.", nameof(stream));
+                    throw new ArgumentException(
+                        "mode is CompressionMode.Compress and CanWrite is false.",
+                        nameof(stream)
+                    );
                 }
 
                 break;
@@ -194,7 +207,12 @@ internal sealed class LzssStream : Stream
         }
     }
 
-    private void CheckReadAndWriteMethodCore(byte[] array, int offset, int count, CompressionMode wrongMode)
+    private void CheckReadAndWriteMethodCore(
+        byte[] array,
+        int offset,
+        int count,
+        CompressionMode wrongMode
+    )
     {
         EnsureNotDisposed();
         ArgumentNullException.ThrowIfNull(array);
@@ -203,12 +221,16 @@ internal sealed class LzssStream : Stream
 
         if (array.Length - offset < count)
         {
-            throw new ArgumentException("array length minus the index starting point is less than count.");
+            throw new ArgumentException(
+                "array length minus the index starting point is less than count."
+            );
         }
 
         if (_mode == wrongMode)
         {
-            throw new InvalidOperationException($"The CompressionMode value was {wrongMode} when the object was created.");
+            throw new InvalidOperationException(
+                $"The CompressionMode value was {wrongMode} when the object was created."
+            );
         }
     }
 
@@ -246,7 +268,8 @@ internal sealed class LzssStream : Stream
     /// Gets a value indicating whether the stream supports reading while decompressing a file.
     /// </summary>
     /// <value><c>true</c> if the <see cref="CompressionMode"/> value is <see cref="CompressionMode.Decompress"/>, and the underlying stream is opened and supports reading; otherwise, <c>false</c>.</value>
-    public override bool CanRead => BaseStream != null && _mode == CompressionMode.Decompress && BaseStream.CanRead;
+    public override bool CanRead =>
+        BaseStream != null && _mode == CompressionMode.Decompress && BaseStream.CanRead;
 
     /// <summary>
     /// Gets a value indicating whether the stream supports seeking.
@@ -258,7 +281,8 @@ internal sealed class LzssStream : Stream
     /// Gets a value indicating whether the stream supports writing.
     /// </summary>
     /// <value><c>true</c> if the <see cref="CompressionMode"/> value is <see cref="CompressionMode.Compress"/>, and the underlying stream is opened and supports writing; otherwise, <c>false</c>. </value>
-    public override bool CanWrite => BaseStream != null && _mode == CompressionMode.Compress && BaseStream.CanWrite;
+    public override bool CanWrite =>
+        BaseStream != null && _mode == CompressionMode.Compress && BaseStream.CanWrite;
 
     /// <summary>
     /// This property is not supported and always throws a <see cref="NotSupportedException"/>.
@@ -272,7 +296,11 @@ internal sealed class LzssStream : Stream
     /// </summary>
     /// <value>A long value.</value>
     /// <exception cref="NotSupportedException">This property is not supported on this stream.</exception>
-    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override long Position
+    {
+        get => throw new NotSupportedException();
+        set => throw new NotSupportedException();
+    }
 
     /// <summary>
     /// The current implementation of this method has no functionality.
@@ -306,8 +334,10 @@ internal sealed class LzssStream : Stream
     {
         #region object pool
 
-        private static readonly ConcurrentDictionary<LzssOption, ConcurrentBag<SaluteToHaruhikoTheOkami>>
-                                                               _instancePool = new();
+        private static readonly ConcurrentDictionary<
+            LzssOption,
+            ConcurrentBag<SaluteToHaruhikoTheOkami>
+        > _instancePool = new();
 
         public static SaluteToHaruhikoTheOkami RentInstance(LzssStream lzssStream)
         {
@@ -322,7 +352,8 @@ internal sealed class LzssStream : Stream
             return inst;
         }
 
-        public static void ReturnInstance(SaluteToHaruhikoTheOkami inst) => _instancePool[inst._lzssOption].Add(inst);
+        public static void ReturnInstance(SaluteToHaruhikoTheOkami inst) =>
+            _instancePool[inst._lzssOption].Add(inst);
 
         private sealed class LzssOption(LzssStream lzss)
         {
@@ -330,24 +361,28 @@ internal sealed class LzssStream : Stream
             /// size of ring buffer
             /// </summary>
             public int N { get; } = lzss.WindowSize;
+
             /// <summary>
             /// upper limit for match_length
             /// </summary>
             public int F { get; } = lzss.MaxMatchLength;
+
             /// <summary>
             /// encode string into position and length if match_length is greater than this
             /// </summary>
             public int THRESHOLD { get; } = lzss.MatchThresold;
+
             /// <summary>
             ///  Clear the buffer with any character that will appear often.
             /// </summary>
             public byte FILL { get; } = lzss.CharFiller;
 
-            public override bool Equals(object obj) => (obj is LzssOption inst) &&
-                                        inst.FILL == FILL &&
-                                        inst.N == N &&
-                                        inst.F == F &&
-                                        inst.THRESHOLD == THRESHOLD;
+            public override bool Equals(object obj) =>
+                (obj is LzssOption inst)
+                && inst.FILL == FILL
+                && inst.N == N
+                && inst.F == F
+                && inst.THRESHOLD == THRESHOLD;
 
             public override int GetHashCode() => CombineHashCodes(FILL, N, F, THRESHOLD);
 
@@ -391,12 +426,15 @@ internal sealed class LzssStream : Stream
         /// <summary>
         /// left children &amp; right children &amp; parents -- These constitute binary search trees.
         /// </summary>
-        private readonly int[] lson, rson, dad;
+        private readonly int[] lson,
+            rson,
+            dad;
 
         /// <summary>
         /// of longest match.  These are set by the InsertNode() procedure.
         /// </summary>
-        private int match_position, match_length;
+        private int match_position,
+            match_length;
 
         private SaluteToHaruhikoTheOkami(LzssOption lzssOp)
         {
@@ -425,7 +463,10 @@ internal sealed class LzssStream : Stream
 
             unsafe
             {
-                fixed (int* pr = rson, pd = dad)
+                fixed (
+                    int* pr = rson,
+                        pd = dad
+                )
                 {
                     for (i = _lzssOption.N + 1; i <= _lzssOption.N + 256; i++)
                     {
@@ -454,10 +495,17 @@ internal sealed class LzssStream : Stream
             match_length = 0;
             unsafe
             {
-                fixed (byte* key = &text_buf[r], pBuf = text_buf)
+                fixed (
+                    byte* key = &text_buf[r],
+                        pBuf = text_buf
+                )
                 {
                     int p = _lzssOption.N + 1 + key[0];
-                    fixed (int* pR = rson, pL = lson, pD = dad)
+                    fixed (
+                        int* pR = rson,
+                            pL = lson,
+                            pD = dad
+                    )
                     {
                         pR[r] = pL[r] = NIL;
                         for (; ; )
@@ -518,12 +566,10 @@ internal sealed class LzssStream : Stream
                         {
                             pL[pD[p]] = r;
                         }
-                        pD[p] = NIL;  /* remove p */
+                        pD[p] = NIL; /* remove p */
                     }
                 }
             }
-
-
         }
 
         /// <summary>
@@ -536,11 +582,15 @@ internal sealed class LzssStream : Stream
 
             unsafe
             {
-                fixed (int* pR = rson, pL = lson, pD = dad)
+                fixed (
+                    int* pR = rson,
+                        pL = lson,
+                        pD = dad
+                )
                 {
                     if (pD[p] == NIL)
                     {
-                        return;  /* not in tree */
+                        return; /* not in tree */
                     }
 
                     if (pR[p] == NIL)
@@ -584,8 +634,11 @@ internal sealed class LzssStream : Stream
 
         public int Encode(byte[] array, int offset, int count, Stream stream)
         {
-            int i, len, last_match_length;
-            byte mask, c;
+            int i,
+                len,
+                last_match_length;
+            byte mask,
+                c;
             int codesize = 0;
 
             byte code_buf_ptr = mask = 1;
@@ -595,30 +648,34 @@ internal sealed class LzssStream : Stream
             int arrayIdx = offset;
             byte[] code_buf = new byte[17];
 
-            InitTree();  /* initialize trees */
+            InitTree(); /* initialize trees */
 
             unsafe
             {
-                fixed (byte* pcode_buf = code_buf, ptext_buf = text_buf, pArray = array)
+                fixed (
+                    byte* pcode_buf = code_buf,
+                        ptext_buf = text_buf,
+                        pArray = array
+                )
                 {
-                    pcode_buf[0] = 0;  /* code_buf[1..16] saves eight units of code, and
+                    pcode_buf[0] = 0; /* code_buf[1..16] saves eight units of code, and
                                   code_buf[0] works as eight flags, "1" representing that the unit
                                   is an unencoded letter (1 byte), "0" a position-and-length pair
                                   (2 bytes).  Thus, eight units require at most 16 bytes of code. */
 
-                    for (i = s; i < r; i++)  /* Clear the buffer with any character that will appear often. */
+                    for (i = s; i < r; i++) /* Clear the buffer with any character that will appear often. */
                     {
                         ptext_buf[i] = _lzssOption.FILL;
                     }
 
                     for (len = 0; len < _lzssOption.F && arrayIdx < stopPos; len++)
                     {
-                        ptext_buf[r + len] = pArray[arrayIdx++];  /* Read F bytes into the last F bytes of the buffer */
+                        ptext_buf[r + len] = pArray[arrayIdx++]; /* Read F bytes into the last F bytes of the buffer */
                     }
 
                     if (len == 0)
                     {
-                        return 0;  /* text of size zero */
+                        return 0; /* text of size zero */
                     }
                     for (i = 1; i <= _lzssOption.F; i++)
                     {
@@ -628,26 +685,28 @@ internal sealed class LzssStream : Stream
                        degenerate trees will be less likely to occur. */
                         InsertNode(r - i);
                     }
-                    InsertNode(r);  /* Finally, insert the whole string just read.  The
+                    InsertNode(r); /* Finally, insert the whole string just read.  The
                               global variables match_length and match_position are set. */
                     do
                     {
                         if (match_length > len)
                         {
-                            match_length = len;  /* match_length
+                            match_length = len; /* match_length
                                                             may be spuriously long near the end of text. */
                         }
                         if (match_length <= _lzssOption.THRESHOLD)
                         {
-                            match_length = 1;  /* Not long enough match.  Send one byte. */
-                            pcode_buf[0] |= mask;  /* 'send one byte' flag */
-                            pcode_buf[code_buf_ptr++] = ptext_buf[r];  /* Send uncoded. */
+                            match_length = 1; /* Not long enough match.  Send one byte. */
+                            pcode_buf[0] |= mask; /* 'send one byte' flag */
+                            pcode_buf[code_buf_ptr++] = ptext_buf[r]; /* Send uncoded. */
                         }
                         else
                         {
                             pcode_buf[code_buf_ptr++] = (byte)match_position;
-                            pcode_buf[code_buf_ptr++] = (byte)(((match_position >> 4) & 0xf0)
-                                                        | (match_length - (_lzssOption.THRESHOLD + 1)));  /* Send position and
+                            pcode_buf[code_buf_ptr++] = (byte)(
+                                ((match_position >> 4) & 0xf0)
+                                | (match_length - (_lzssOption.THRESHOLD + 1))
+                            ); /* Send position and
                                                                              length pair. Note match_length > THRESHOLD. */
                         }
                         if ((mask <<= 1) == 0) /* Shift mask left one bit. */
@@ -660,35 +719,35 @@ internal sealed class LzssStream : Stream
                         last_match_length = match_length;
                         for (i = 0; i < last_match_length && arrayIdx < stopPos; i++)
                         {
-                            DeleteNode(s);        /* Delete old strings and */
+                            DeleteNode(s); /* Delete old strings and */
                             c = pArray[arrayIdx++];
-                            ptext_buf[s] = c;    /* read new bytes */
+                            ptext_buf[s] = c; /* read new bytes */
                             if (s < _lzssOption.F - 1)
                             {
-                                ptext_buf[s + _lzssOption.N] = c;  /* If the position is near the end of buffer, extend the buffer to make  string comparison easier. */
+                                ptext_buf[s + _lzssOption.N] = c; /* If the position is near the end of buffer, extend the buffer to make  string comparison easier. */
                             }
                             s = (s + 1) & (_lzssOption.N - 1);
                             r = (r + 1) & (_lzssOption.N - 1);
                             /* Since this is a ring buffer, increment the position
                                modulo N. */
-                            InsertNode(r);    /* Register the string in text_buf[r..r+F-1] */
+                            InsertNode(r); /* Register the string in text_buf[r..r+F-1] */
                         }
 
                         while (i++ < last_match_length)
-                        {    /* After the end of text, */
-                            DeleteNode(s);                    /* no need to read, but */
+                        { /* After the end of text, */
+                            DeleteNode(s); /* no need to read, but */
                             s = (s + 1) & (_lzssOption.N - 1);
                             r = (r + 1) & (_lzssOption.N - 1);
                             --len;
                             if (len != 0)
                             {
-                                InsertNode(r);        /* buffer may not be empty. */
+                                InsertNode(r); /* buffer may not be empty. */
                             }
                         }
-                    } while (len > 0);    /* until length of string to be processed is zero */
+                    } while (len > 0); /* until length of string to be processed is zero */
 
                     if (code_buf_ptr > 1)
-                    {        /* Send remaining code. */
+                    { /* Send remaining code. */
                         stream.Write(code_buf, 0, code_buf_ptr);
                         codesize += code_buf_ptr;
                     }
@@ -698,16 +757,22 @@ internal sealed class LzssStream : Stream
             }
         }
 
-        public int Decode(byte[] array, int offset, int count, Stream stream)    /* Just the reverse of Encode(). */
+        public int Decode(byte[] array, int offset, int count, Stream stream) /* Just the reverse of Encode(). */
         {
-            int i, j, k, c;
+            int i,
+                j,
+                k,
+                c;
             uint flags = 0U;
             int r = _lzssOption.N - _lzssOption.F;
             int stopPos = count + offset;
             int arrayIdx = offset;
             unsafe
             {
-                fixed (byte* pArray = array, ptext_buf = text_buf)
+                fixed (
+                    byte* pArray = array,
+                        ptext_buf = text_buf
+                )
                 {
                     for (i = 0; i < _lzssOption.N - _lzssOption.F; i++)
                     {
@@ -722,7 +787,7 @@ internal sealed class LzssStream : Stream
                                 break;
                             }
 
-                            flags = (uint)c | 0xff00U;        /* uses higher byte cleverly to count eight */
+                            flags = (uint)c | 0xff00U; /* uses higher byte cleverly to count eight */
                         }
                         if ((flags & 1) != 0)
                         {

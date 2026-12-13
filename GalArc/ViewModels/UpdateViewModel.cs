@@ -1,3 +1,6 @@
+using System;
+using System.Text.Json;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -5,9 +8,6 @@ using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Settings;
 using GalArc.Infrastructure.Updates;
-using System;
-using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace GalArc.ViewModels;
 
@@ -43,7 +43,10 @@ internal partial class UpdateViewModel : ViewModelBase
         CurrentVersion = currentVersion.ToString(3);
         if (!SettingsManager.Settings.UpdateSuccess)
         {
-            StatusMessage = string.Format(MsgStrings.ErrorCheckingUpdates, SettingsManager.Settings.UpdateResponse);
+            StatusMessage = string.Format(
+                MsgStrings.ErrorCheckingUpdates,
+                SettingsManager.Settings.UpdateResponse
+            );
             Logger.Error(MsgStrings.ErrorCheckingUpdates, SettingsManager.Settings.UpdateResponse);
             return;
         }
@@ -62,7 +65,9 @@ internal partial class UpdateViewModel : ViewModelBase
                 ? bodyElement.GetString()
                 : throw new JsonException(string.Format(MsgStrings.JsonKeyNotFound, "body"));
             NewerVersionExist = latestVersion > currentVersion;
-            StatusMessage = NewerVersionExist ? GuiStrings.UpdateAvailable : GuiStrings.NoUpdatesAvailable;
+            StatusMessage = NewerVersionExist
+                ? GuiStrings.UpdateAvailable
+                : GuiStrings.NoUpdatesAvailable;
         }
         catch (Exception ex)
         {

@@ -1,9 +1,9 @@
+using System;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System;
-using System.IO;
 
 namespace GalArc.Models.Formats.NitroPlus;
 
@@ -42,7 +42,9 @@ internal class PAK : ArcFormat, IPackConfigurable
         {
             NitroPakEntry entry = new();
             entry.PathLen = brEntry.ReadUInt32();
-            entry.RelativePath = ArcEncoding.Shift_JIS.GetString(brEntry.ReadBytes((int)entry.PathLen));
+            entry.RelativePath = ArcEncoding.Shift_JIS.GetString(
+                brEntry.ReadBytes((int)entry.PathLen)
+            );
             entry.Path = Path.Combine(folderPath, entry.RelativePath);
 
             entry.Offset = brEntry.ReadUInt32() + (uint)dataOffset;
@@ -110,7 +112,10 @@ internal class PAK : ArcFormat, IPackConfigurable
             byte[] comIndex = ZlibHelper.Compress(uncomIndex);
             bw.Write(comIndex.Length);
 
-            if (!string.IsNullOrEmpty(_packOptions.OriginalFilePath) && File.Exists(_packOptions.OriginalFilePath))
+            if (
+                !string.IsNullOrEmpty(_packOptions.OriginalFilePath)
+                && File.Exists(_packOptions.OriginalFilePath)
+            )
             {
                 using FileStream fs = File.OpenRead(_packOptions.OriginalFilePath);
                 using BinaryReader br = new(fs);

@@ -1,10 +1,10 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Ai5Win;
 
@@ -31,7 +31,19 @@ internal class ARC : ArcFormat
             fs.Position = entry.Offset;
             using Stream entryStream = new SubStream(fs, entry.Offset, entry.Size, true);
             using FileStream output = File.Create(entry.Path);
-            if (entry.Path.HasAnyOfExtensions("mes", "lib", "a", "a6", "msk", "x", "s4", "dat", "map"))
+            if (
+                entry.Path.HasAnyOfExtensions(
+                    "mes",
+                    "lib",
+                    "a",
+                    "a6",
+                    "msk",
+                    "x",
+                    "s4",
+                    "dat",
+                    "map"
+                )
+            )
             {
                 using LzssStream lzss = new(entryStream, CompressionMode.Decompress);
                 lzss.CopyTo(output);
@@ -71,8 +83,7 @@ internal class ARC : ArcFormat
                 }
                 return;
             }
-            catch
-            { }
+            catch { }
         }
         throw new InvalidOperationException("Failed to read index.");
     }
@@ -86,7 +97,7 @@ internal class ARC : ArcFormat
         public void GuessScheme(BinaryReader br, int fileCount, int nameLen)
         {
             // guess name key
-            br.BaseStream.Position = nameLen + 3;    // last byte of name , hopefully 0x00
+            br.BaseStream.Position = nameLen + 3; // last byte of name , hopefully 0x00
             NameKey = br.ReadByte();
             // guess offset key
             uint dataOffset = (uint)(((nameLen + 8) * fileCount) + 4);

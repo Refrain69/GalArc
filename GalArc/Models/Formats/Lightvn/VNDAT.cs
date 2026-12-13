@@ -1,3 +1,8 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Text;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
@@ -6,11 +11,6 @@ using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
 using ICSharpCode.SharpZipLib.Zip;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
-using System.Text;
 
 namespace GalArc.Models.Formats.Lightvn;
 
@@ -28,7 +28,9 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
         List<ZipEntry> entries = [.. zip.Cast<ZipEntry>().Where(e => !e.IsDirectory)];
         if (entries.Any(e => e.IsCrypted))
         {
-            throw new InvalidArchiveException("The archive is encrypted, but LightVN VNDAT format does not support decryption.");
+            throw new InvalidArchiveException(
+                "The archive is encrypted, but LightVN VNDAT format does not support decryption."
+            );
         }
         ProgressManager.SetMax(entries.Count);
         foreach (ZipEntry entry in entries)
@@ -50,7 +52,34 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
 
 internal partial class LightvnVNDATUnpackOptions : ArcOptions
 {
-    internal static readonly byte[] DefaultKey = [0x64, 0x36, 0x63, 0x35, 0x66, 0x4B, 0x49, 0x33, 0x47, 0x67, 0x42, 0x57, 0x70, 0x5A, 0x46, 0x33, 0x54, 0x7A, 0x36, 0x69, 0x61, 0x33, 0x6B, 0x46, 0x30];
+    internal static readonly byte[] DefaultKey =
+    [
+        0x64,
+        0x36,
+        0x63,
+        0x35,
+        0x66,
+        0x4B,
+        0x49,
+        0x33,
+        0x47,
+        0x67,
+        0x42,
+        0x57,
+        0x70,
+        0x5A,
+        0x46,
+        0x33,
+        0x54,
+        0x7A,
+        0x36,
+        0x69,
+        0x61,
+        0x33,
+        0x6B,
+        0x46,
+        0x30,
+    ];
 
     public readonly LightvnScheme Scheme;
 

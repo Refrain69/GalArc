@@ -1,7 +1,7 @@
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Collections.Immutable;
 using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace GalArc.Generator;
 
@@ -13,46 +13,55 @@ internal sealed class ArcFormatGenerator : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValuesProvider<INamedTypeSymbol> classDeclarations = context.SyntaxProvider
-            .CreateSyntaxProvider(
+        IncrementalValuesProvider<INamedTypeSymbol> classDeclarations = context
+            .SyntaxProvider.CreateSyntaxProvider(
                 predicate: static (s, _) => s is ClassDeclarationSyntax c && c.BaseList is not null,
                 transform: static (ctx, _) =>
                 {
                     ClassDeclarationSyntax classDeclaration = (ClassDeclarationSyntax)ctx.Node;
-                    return ctx.SemanticModel.GetDeclaredSymbol(classDeclaration) as INamedTypeSymbol;
-                })
+                    return ctx.SemanticModel.GetDeclaredSymbol(classDeclaration)
+                        as INamedTypeSymbol;
+                }
+            )
             .Where(static m => m is not null)!;
 
-        IncrementalValuesProvider<INamedTypeSymbol> found = classDeclarations
-            .Where(classSymbol =>
-            {
-                if (classSymbol.IsAbstract)
-                    return false;
-
-                INamedTypeSymbol baseType = classSymbol.BaseType;
-                while (baseType != null)
-                {
-                    if (baseType.ToDisplayString() == ArcFormatFullName)
-                    {
-                        return true;
-                    }
-                    baseType = baseType.BaseType;
-                }
+        IncrementalValuesProvider<INamedTypeSymbol> found = classDeclarations.Where(classSymbol =>
+        {
+            if (classSymbol.IsAbstract)
                 return false;
-            });
+
+            INamedTypeSymbol baseType = classSymbol.BaseType;
+            while (baseType != null)
+            {
+                if (baseType.ToDisplayString() == ArcFormatFullName)
+                {
+                    return true;
+                }
+                baseType = baseType.BaseType;
+            }
+            return false;
+        });
 
         IncrementalValueProvider<ImmutableArray<INamedTypeSymbol>> collected = found.Collect();
 
-        context.RegisterSourceOutput(collected, (spc, source) =>
-        {
-            if (source.IsDefaultOrEmpty)
-                return;
+        context.RegisterSourceOutput(
+            collected,
+            (spc, source) =>
+            {
+                if (source.IsDefaultOrEmpty)
+                    return;
 
-            ImmutableArray<string> classNames = [.. source.Select(s => s.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))];
+                ImmutableArray<string> classNames =
+                [
+                    .. source.Select(s =>
+                        s.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+                    ),
+                ];
 
-            string sourceCode = GenerateSource(classNames);
-            spc.AddSource("ArcFormatProvider.g.cs", sourceCode);
-        });
+                string sourceCode = GenerateSource(classNames);
+                spc.AddSource("ArcFormatProvider.g.cs", sourceCode);
+            }
+        );
     }
 
     private static string GenerateSource(ImmutableArray<string> classNames)

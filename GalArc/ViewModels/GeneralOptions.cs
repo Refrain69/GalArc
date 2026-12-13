@@ -1,24 +1,26 @@
+using System.Collections.Generic;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GalArc.Infrastructure.Cultures;
 using GalArc.Infrastructure.Settings;
-using System.Collections.Generic;
-using System.Globalization;
 
 namespace GalArc.ViewModels;
 
 internal partial class GeneralOptions : SettingOptions
 {
     [ObservableProperty]
-    public partial IReadOnlyList<ThemeVariant> Themes { get; set; } = [ThemeVariant.Default, ThemeVariant.Light, ThemeVariant.Dark];
+    public partial IReadOnlyList<ThemeVariant> Themes { get; set; } =
+    [ThemeVariant.Default, ThemeVariant.Light, ThemeVariant.Dark];
 
     [ObservableProperty]
     public partial ThemeVariant Theme { get; set; } = SettingsManager.Settings.AppTheme;
 
     [ObservableProperty]
-    public partial IReadOnlyList<CultureInfo> Languages { get; set; } = CultureManager.SupportedCultures;
+    public partial IReadOnlyList<CultureInfo> Languages { get; set; } =
+        CultureManager.SupportedCultures;
 
     [ObservableProperty]
     public partial CultureInfo Language { get; set; } = SettingsManager.Settings.AppLanguage;

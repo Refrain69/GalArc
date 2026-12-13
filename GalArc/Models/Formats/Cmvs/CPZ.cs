@@ -1,10 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
 
 namespace GalArc.Models.Formats.Cmvs;
 
@@ -43,7 +43,10 @@ internal class CPZ : ArcFormat, IPackConfigurable
             long offset = indexReader.ReadInt64() + baseOffset;
             indexStrem.Position += 8;
             fs.Position = offset;
-            string path = Path.Combine(output, ArcEncoding.Shift_JIS.GetString(indexReader.ReadBytes(entrySize - 24)).TrimEnd('\0'));
+            string path = Path.Combine(
+                output,
+                ArcEncoding.Shift_JIS.GetString(indexReader.ReadBytes(entrySize - 24)).TrimEnd('\0')
+            );
             File.WriteAllBytes(path, enc.Decrypt(br.ReadBytes(size)));
             ProgressManager.Progress();
         }

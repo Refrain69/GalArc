@@ -10,7 +10,8 @@ internal sealed class ZlibStream : DeflateStream
 
     private readonly Adler32 adler32 = new();
 
-    public ZlibStream(Stream stream, CompressionMode mode) : base(stream, mode, true)
+    public ZlibStream(Stream stream, CompressionMode mode)
+        : base(stream, mode, true)
     {
         Mode = mode;
         byte m1 = (byte)stream.ReadByte();
@@ -21,7 +22,8 @@ internal sealed class ZlibStream : DeflateStream
         }
     }
 
-    public ZlibStream(Stream Stream, CompressionLevel level = CompressionLevel.Optimal) : base(Stream, level, true)
+    public ZlibStream(Stream Stream, CompressionLevel level = CompressionLevel.Optimal)
+        : base(Stream, level, true)
     {
         Mode = CompressionMode.Compress;
         byte[] header = new byte[2];

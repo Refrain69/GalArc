@@ -1,8 +1,8 @@
+using System.Collections.Generic;
+using System.IO;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using System.Collections.Generic;
-using System.IO;
 
 namespace GalArc.Models.Formats.NekoSDK;
 
@@ -17,15 +17,15 @@ internal class DAT : ArcFormat
         using FileStream fs = File.OpenRead(filePath);
         using BinaryReader br = new(fs);
         fs.Position = 0x88;
-        int fileCount = br.ReadInt32() ^ (0xCACACA / 0x8c) - 1;       // 0x8c bytes of 0x00 attached
+        int fileCount = br.ReadInt32() ^ (0xCACACA / 0x8c) - 1; // 0x8c bytes of 0x00 attached
         fs.Position = 0;
         List<PackedEntry> entries = new(fileCount);
         long pos = 0x80;
         for (int i = 0; i < fileCount; i++)
         {
             PackedEntry entry = new();
-            entry.Name = br.ReadCString();                          // sometimes the 0x80 namebuf contains invalid characters
-            fs.Position = pos;                                      // example: 優遇接待#～孤島と6人のスク水っ娘たち～ アニメーション追加版 パケ版 - bgm.dat
+            entry.Name = br.ReadCString(); // sometimes the 0x80 namebuf contains invalid characters
+            fs.Position = pos; // example: 優遇接待#～孤島と6人のスク水っ娘たち～ アニメーション追加版 パケ版 - bgm.dat
             entry.UnpackedSize = br.ReadUInt32() ^ 0xCACACA;
             entry.Size = br.ReadUInt32() ^ 0xCACACA;
             entry.Offset = br.ReadUInt32() ^ 0xCACACA;

@@ -1,7 +1,3 @@
-using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
-using GalArc.Models.Utils;
-using Razorvine.Pickle;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,6 +5,10 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using GalArc.Infrastructure.Progress;
+using GalArc.Models.Formats.Commons;
+using GalArc.Models.Utils;
+using Razorvine.Pickle;
 
 namespace GalArc.Models.Formats.Renpy;
 
@@ -36,12 +36,26 @@ internal partial class RPA : ArcFormat
         }
         int major = int.Parse(match.Groups[1].Value);
         int minor = int.Parse(match.Groups[2].Value);
-        if (!long.TryParse(Encoding.ASCII.GetString(br.ReadBytes(16)), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out long indexOffset))
+        if (
+            !long.TryParse(
+                Encoding.ASCII.GetString(br.ReadBytes(16)),
+                NumberStyles.HexNumber,
+                CultureInfo.InvariantCulture,
+                out long indexOffset
+            )
+        )
         {
             throw new InvalidArchiveException("Invalid index offset.");
         }
         fs.Position++;
-        if (!uint.TryParse(Encoding.ASCII.GetString(br.ReadBytes(8)), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint key))
+        if (
+            !uint.TryParse(
+                Encoding.ASCII.GetString(br.ReadBytes(8)),
+                NumberStyles.HexNumber,
+                CultureInfo.InvariantCulture,
+                out uint key
+            )
+        )
         {
             throw new InvalidArchiveException("Invalid key.");
         }

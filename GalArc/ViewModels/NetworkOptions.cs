@@ -1,12 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.Net.Sockets;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GalArc.Enums;
 using GalArc.I18n;
 using GalArc.Infrastructure.Settings;
-using System;
-using System.Collections.Generic;
-using System.Net.Sockets;
-using System.Threading.Tasks;
 
 namespace GalArc.ViewModels;
 
@@ -47,7 +47,9 @@ internal partial class NetworkOptions : SettingOptions
             ProxyType.Http => await CheckHTTPProxyAsync(),
             ProxyType.Socks => await CheckSOCKSProxyAsync(),
             _ => false,
-        } ? MsgStrings.ProxyAvailable : MsgStrings.ProxyNotAvailable;
+        }
+            ? MsgStrings.ProxyAvailable
+            : MsgStrings.ProxyNotAvailable;
     }
 
     private static async Task<bool> CheckHTTPProxyAsync()
@@ -55,8 +57,13 @@ internal partial class NetworkOptions : SettingOptions
         try
         {
             using TcpClient client = new();
-            Task task = client.ConnectAsync(SettingsManager.Settings.ProxyAddress, SettingsManager.Settings.ProxyPort);
-            return await Task.WhenAny(task, Task.Delay(TimeOut)) == task && task.Exception == null && client.Connected;
+            Task task = client.ConnectAsync(
+                SettingsManager.Settings.ProxyAddress,
+                SettingsManager.Settings.ProxyPort
+            );
+            return await Task.WhenAny(task, Task.Delay(TimeOut)) == task
+                && task.Exception == null
+                && client.Connected;
         }
         catch
         {
@@ -69,8 +76,14 @@ internal partial class NetworkOptions : SettingOptions
         try
         {
             using TcpClient client = new();
-            Task connectTask = client.ConnectAsync(SettingsManager.Settings.ProxyAddress, SettingsManager.Settings.ProxyPort);
-            if (await Task.WhenAny(connectTask, Task.Delay(TimeOut)) != connectTask || connectTask.IsFaulted)
+            Task connectTask = client.ConnectAsync(
+                SettingsManager.Settings.ProxyAddress,
+                SettingsManager.Settings.ProxyPort
+            );
+            if (
+                await Task.WhenAny(connectTask, Task.Delay(TimeOut)) != connectTask
+                || connectTask.IsFaulted
+            )
             {
                 return false;
             }
