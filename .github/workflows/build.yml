@@ -28,7 +28,7 @@ jobs:
           cache: true
           cache-dependency-path: '**/*.csproj'
 
-      - run: dotnet publish -c Release -r ${{ matrix.runtime }}
+      - run: dotnet publish GalArc/GalArc.csproj -c Release -r ${{ matrix.runtime }} -p:ContinuousIntegrationBuild=true
 
       - uses: actions/upload-artifact@v7
         if: success()
