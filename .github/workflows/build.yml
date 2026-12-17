@@ -36,7 +36,6 @@ jobs:
       - run: dotnet publish GalArc/GalArc.csproj -c Release -r ${{ matrix.runtime }} -p:ContinuousIntegrationBuild=true
 
       - uses: actions/upload-artifact@v7
-        if: success()
         with:
           name: GalArc-ci-${{ matrix.runtime }}
           path: GalArc/bin/Release/net11.0/${{ matrix.runtime }}/publish
