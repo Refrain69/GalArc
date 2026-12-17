@@ -26,14 +26,14 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: '**/*.csproj'
 
       - run: dotnet publish -c Release -r ${{ matrix.runtime }}
 
       - shell: pwsh
-        run: Compress-Archive -Path GalArc/bin/Release/net10.0/${{ matrix.runtime }}/publish/* -DestinationPath ${{ matrix.artifact }}
+        run: Compress-Archive -Path GalArc/bin/Release/net11.0/${{ matrix.runtime }}/publish/* -DestinationPath ${{ matrix.artifact }}
 
       - uses: actions/upload-artifact@v7
         with:
