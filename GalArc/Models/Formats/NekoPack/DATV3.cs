@@ -166,14 +166,10 @@ internal class DATV3 : ArcFormat, IPackConfigurable
 
     public override void Pack(string input, string output)
     {
-        uint seed = uint.TryParse(
-            CurrentPackOptions.SeedString,
-            NumberStyles.HexNumber,
-            null,
-            out uint s
-        )
-            ? s
-            : 0;
+        if (!Utility.TryParseHexUInt32(CurrentPackOptions.SeedString, out uint seed))
+        {
+            throw new InvalidDataException(MsgStrings.ErrorInvalidHexString);
+        }
         using FileStream fw = File.Create(output);
         using BinaryWriter bw = new(fw);
         bw.Write(Encoding.ASCII.GetBytes(Magic));

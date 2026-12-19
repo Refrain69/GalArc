@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 
@@ -88,6 +89,26 @@ internal static class Utility
     public static byte[] HexStringToByteArray(string hexString)
     {
         return Convert.FromHexString(hexString);
+    }
+
+    public static bool TryParseHexUInt32(string input, out uint value)
+    {
+        value = 0;
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return false;
+        }
+        ReadOnlySpan<char> span = input.AsSpan().Trim();
+        if (span.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            span = span[2..];
+        }
+        return uint.TryParse(
+            span,
+            NumberStyles.AllowHexSpecifier,
+            CultureInfo.InvariantCulture,
+            out value
+        );
     }
 
     public static byte[] GetPaddedBytes(string input, int length, char padChar, Encoding encoding)

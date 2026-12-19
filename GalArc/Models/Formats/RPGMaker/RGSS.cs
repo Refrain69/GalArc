@@ -158,7 +158,10 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
         using BinaryWriter bw = new(fw);
         bw.Write(Encoding.ASCII.GetBytes("RGSSAD\0"));
         bw.Write((byte)3);
-        uint seed = Convert.ToUInt32(CurrentPackOptions.Seed, 16);
+        if (!Utility.TryParseHexUInt32(CurrentPackOptions.Seed, out uint seed))
+        {
+            throw new InvalidDataException(MsgStrings.ErrorInvalidHexString);
+        }
         bw.Write(seed);
         uint key = (9 * seed) + 3;
         string[] files = Directory.GetFiles(folderPath, "*", SearchOption.AllDirectories);

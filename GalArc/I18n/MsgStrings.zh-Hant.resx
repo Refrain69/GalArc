@@ -171,6 +171,9 @@
   <data name="ErrorInvalidArchiveCaption" xml:space="preserve">
     <value>無效封包：{0}</value>
   </data>
+  <data name="ErrorInvalidHexString" xml:space="preserve">
+    <value>無效的十六進位值。</value>
+  </data>
   <data name="ErrorInvalidScheme" xml:space="preserve">
     <value>無效的加密方案。</value>
   </data>

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GalArc.I18n;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
@@ -112,11 +113,15 @@ internal class PAK : ArcFormat, IPackConfigurable
             byte[] comIndex = ZlibHelper.Compress(uncomIndex);
             bw.Write(comIndex.Length);
 
-            if (
-                !string.IsNullOrEmpty(CurrentPackOptions.OriginalFilePath)
-                && File.Exists(CurrentPackOptions.OriginalFilePath)
-            )
+            if (!string.IsNullOrWhiteSpace(CurrentPackOptions.OriginalFilePath))
             {
+                if (!File.Exists(CurrentPackOptions.OriginalFilePath))
+                {
+                    throw new FileNotFoundException(
+                        MsgStrings.ErrorFileNotFound,
+                        CurrentPackOptions.OriginalFilePath
+                    );
+                }
                 using FileStream fs = File.OpenRead(CurrentPackOptions.OriginalFilePath);
                 using BinaryReader br = new(fs);
                 fs.Position = 16;

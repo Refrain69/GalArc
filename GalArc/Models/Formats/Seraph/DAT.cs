@@ -56,7 +56,16 @@ internal class DAT : ArcFormat, IUnpackConfigurable
             else
             {
                 isGiven = true;
-                Indices.Add(Convert.ToUInt32(CurrentUnpackOptions.IndexOffsetString, 16));
+                if (
+                    !Utility.TryParseHexUInt32(
+                        CurrentUnpackOptions.IndexOffsetString,
+                        out uint indexOffset
+                    )
+                )
+                {
+                    throw new InvalidDataException(MsgStrings.ErrorInvalidHexString);
+                }
+                Indices.Add(indexOffset);
             }
             TryReadIndexArchPac(br, isGiven);
             ExtractArchPac(br, folderPath);

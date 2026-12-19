@@ -205,6 +205,15 @@ namespace GalArc.I18n {
         }
         
         /// <summary>
+        ///   查找类似 Invalid hexadecimal value. 的本地化字符串。
+        /// </summary>
+        internal static string ErrorInvalidHexString {
+            get {
+                return ResourceManager.GetString("ErrorInvalidHexString", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Invalid archive. 的本地化字符串。
         /// </summary>
         internal static string ErrorInvalidArchive {
