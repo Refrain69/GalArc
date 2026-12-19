@@ -51,14 +51,12 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     {
         using FileStream fs = File.OpenRead(filePath);
         using BinaryReader br = new(fs);
-        int version = br.ReadUInt32() switch
+        uint magic = br.ReadUInt32();
+        int version = magic switch
         {
             0x334b504e => 3,
             0x324b504e => 2,
-            _ => throw new InvalidVersionException(
-                InvalidVersionType.NotSupported,
-                _packOptions.MajorVersion
-            ),
+            _ => throw new InvalidVersionException(InvalidVersionType.NotSupported, magic),
         };
         int minor_version = br.ReadInt32();
         Logger.Info(MsgStrings.MajorVersion, version);
@@ -129,7 +127,12 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     switch (version)
                     {
                         case 3:
-                            using (ZstandardStream dstream = new(memoryStream, CompressionMode.Decompress))
+                            using (
+                                ZstandardStream dstream = new(
+                                    memoryStream,
+                                    CompressionMode.Decompress
+                                )
+                            )
                                 dstream.CopyTo(fw);
                             break;
                         case 2:
