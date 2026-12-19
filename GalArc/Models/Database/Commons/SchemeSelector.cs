@@ -47,11 +47,9 @@ internal sealed partial class SchemeSelector<TKey> : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsTryAll))]
     public partial SchemeChoice SelectedChoice { get; set; }
 
-    public SchemeSelectionMode SelectedMode =>
-        SelectedChoice?.Mode ?? SchemeSelectionMode.None;
+    public SchemeSelectionMode SelectedMode => SelectedChoice?.Mode ?? SchemeSelectionMode.None;
 
-    public TKey SelectedKey =>
-        SelectedChoice is SchemeChoice<TKey> choice ? choice.Key : default;
+    public TKey SelectedKey => SelectedChoice is SchemeChoice<TKey> choice ? choice.Key : default;
 
     public bool IsNone => SelectedMode == SchemeSelectionMode.None;
     public bool IsDefault => SelectedMode == SchemeSelectionMode.Default;

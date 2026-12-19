@@ -43,14 +43,15 @@ internal static class DatabaseManager
         {
             return new SchemeLoadResult<T>(T.CreateEmpty(), SchemeLoadStatus.Missing, null);
         }
-        Lazy<SchemeLoadResult<T>> lazy = (Lazy<SchemeLoadResult<T>>)
-            _schemeCache.GetOrAdd(
-                typeof(T),
-                static _ => new Lazy<SchemeLoadResult<T>>(
-                    LoadSchemeEntry<T>,
-                    LazyThreadSafetyMode.ExecutionAndPublication
-                )
-            );
+        Lazy<SchemeLoadResult<T>> lazy =
+            (Lazy<SchemeLoadResult<T>>)
+                _schemeCache.GetOrAdd(
+                    typeof(T),
+                    static _ => new Lazy<SchemeLoadResult<T>>(
+                        LoadSchemeEntry<T>,
+                        LazyThreadSafetyMode.ExecutionAndPublication
+                    )
+                );
         return lazy.Value;
     }
 

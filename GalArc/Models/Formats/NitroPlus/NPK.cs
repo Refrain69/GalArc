@@ -337,6 +337,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         tableStream.Position = 0;
         tableStream.CopyTo(finalCryptoStream);
     }
+
     internal static SchemeSelector<byte[]> CreateSchemeSelector() =>
         new(() =>
         {
