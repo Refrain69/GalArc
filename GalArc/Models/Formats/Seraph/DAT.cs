@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
@@ -347,10 +346,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
     private void AddIndex()
     {
-        if (CurrentUnpackOptions.Scheme?.KnownOffsets != null)
-        {
-            Indices.UnionWith(CurrentUnpackOptions.Scheme.KnownOffsets);
-        }
+        Indices.UnionWith(DatabaseManager.Get<SeraphScheme>().KnownOffsets);
     }
 
     private static byte[] LzDecompress(byte[] data)
@@ -398,15 +394,6 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
 internal partial class SeraphDATUnpackOptions : ArcOptions
 {
-    public readonly SeraphScheme Scheme;
-
-    public SeraphDATUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.SeraphScheme);
-    }
-
     [ObservableProperty]
     public partial bool UseBrutalForce { get; set; } = true;
 

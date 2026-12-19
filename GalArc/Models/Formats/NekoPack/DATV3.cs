@@ -25,11 +25,6 @@ internal class DATV3 : ArcFormat, IPackConfigurable
 
     private const string Magic = "NEKOPACK";
 
-    static DATV3()
-    {
-        ReadNameList();
-    }
-
     private static readonly List<string> KnownDirNames =
     [
         "image/actor",
@@ -51,8 +46,6 @@ internal class DATV3 : ArcFormat, IPackConfigurable
         "system",
         "count",
     ];
-
-    private static readonly List<string> KnownFileNames = [];
 
     private class NekoPackDir
     {
@@ -115,7 +108,7 @@ internal class DATV3 : ArcFormat, IPackConfigurable
         }
         ProgressManager.SetMax(fileCount);
         Dictionary<uint, string> dirNames = GetNamesMap(KnownDirNames, seed);
-        Dictionary<uint, string> fileNames = GetNamesMap(KnownFileNames, seed);
+        Dictionary<uint, string> fileNames = GetNamesMap(DatabaseManager.GetList("NekoPack"), seed);
         foreach (NekoPackDir dir in dirs)
         {
             if (!dirNames.TryGetValue(dir.NameHash, out string dirName))
@@ -328,7 +321,7 @@ internal class DATV3 : ArcFormat, IPackConfigurable
             : GetNameHash(name, seed);
     }
 
-    private static Dictionary<uint, string> GetNamesMap(List<string> names, uint seed)
+    private static Dictionary<uint, string> GetNamesMap(IReadOnlyList<string> names, uint seed)
     {
         Dictionary<uint, string> map = new(names.Count);
         foreach (string name in names)
@@ -345,11 +338,6 @@ internal class DATV3 : ArcFormat, IPackConfigurable
             }
         }
         return map;
-    }
-
-    private static void ReadNameList()
-    {
-        DatabaseManager.LoadList("NekoPack", KnownFileNames.Add);
     }
 
     private static readonly byte[] ShiftMap =
