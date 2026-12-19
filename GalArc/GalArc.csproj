@@ -35,16 +35,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="I18n\GuiStrings.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>GuiStrings.resx</DependentUpon>
-    </Compile>
-    <Compile Update="I18n\MsgStrings.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>MsgStrings.resx</DependentUpon>
-    </Compile>
+    <AdditionalFiles Include="I18n\*.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -53,17 +44,6 @@
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false"
     />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Update="I18n\GuiStrings.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>GuiStrings.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Update="I18n\MsgStrings.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>MsgStrings.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>

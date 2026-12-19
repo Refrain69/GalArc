@@ -2,7 +2,7 @@
 
 ## Translate
 
-1. Use ResX Manager extension or something to translate all the strings.
+1. Copy `GalArc/I18n/GuiStrings.json` and `GalArc/I18n/MsgStrings.json` to `GuiStrings.<culture>.json` and `MsgStrings.<culture>.json` and translate the values (the build checks for missing/extra keys and format placeholder mismatches).
 
 2. Go to GalArc/Infrastructure/Cultures/CultureManager.cs and add your culture there.
 
