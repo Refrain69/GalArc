@@ -23,8 +23,7 @@ internal class VSD : ArcFormat
         uint offset = br.ReadUInt32() + 8;
         uint size = (uint)new FileInfo(filePath).Length - offset;
         ProgressManager.SetMax(1);
-        fs.Position = offset;
-        using SubStream ss = new(fs, offset, size, true);
+        using SubStream ss = new(fs, offset, size);
         using FileStream output = File.Create(
             Path.Combine(folderPath, Path.GetFileNameWithoutExtension(filePath) + ".mpg")
         );

@@ -28,8 +28,7 @@ internal class ARC : ArcFormat
 
         foreach (Entry entry in entries)
         {
-            fs.Position = entry.Offset;
-            using Stream entryStream = new SubStream(fs, entry.Offset, entry.Size, true);
+            using SubStream entryStream = new(fs, entry.Offset, entry.Size);
             using FileStream output = File.Create(entry.Path);
             if (
                 entry.Path.HasAnyOfExtensions(
