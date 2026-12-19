@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Settings;
+using GalArc.Models.Database.Commons;
 using GalArc.Services;
 using GalArc.ViewModels;
 using GalArc.Views;
@@ -42,6 +43,7 @@ public partial class App : Application
 
     public override void Initialize()
     {
+        DatabaseManager.IsDesignMode = Design.IsDesignMode;
         ServiceProvider = ConfigureService();
         AvaloniaXamlLoader.Load(this);
     }

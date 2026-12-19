@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace GalArc.Models.Database.Commons;
@@ -10,4 +11,8 @@ namespace GalArc.Models.Database.Commons;
 [JsonSerializable(typeof(QlieScheme))]
 [JsonSerializable(typeof(SeraphScheme))]
 [JsonSerializable(typeof(SiglusScheme))]
+[JsonSourceGenerationOptions(
+    AllowTrailingCommas = true,
+    ReadCommentHandling = JsonCommentHandling.Skip
+)]
 internal partial class DatabaseSerializationContext : JsonSerializerContext;
