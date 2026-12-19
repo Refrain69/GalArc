@@ -25,9 +25,9 @@ internal class DAT : PCK
         entry.Data = br.ReadBytes((int)br.BaseStream.Length - 8);
         byte[] key = flag
             ? (
-                CurrentUnpackOptions.TryEachKey
-                    ? TryAllSchemes(entry, 1, CurrentUnpackOptions)
-                    : CurrentUnpackOptions.Key
+                CurrentUnpackOptions.Scheme.IsTryAll
+                    ? TryAllSchemes(entry, 1)
+                    : CurrentUnpackOptions.Scheme.SelectedKey
             )
             : null;
 

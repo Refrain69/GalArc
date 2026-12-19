@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
@@ -72,7 +70,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         int minor = qheader.Magic[13] - '0';
         int version = (major * 10) + minor;
         Logger.Info($"File Pack Version: {major}.{minor}");
-        byte[] game_key = CurrentUnpackOptions.Key;
+        byte[] game_key = CurrentUnpackOptions.Scheme.SelectedKey;
         QlieEncryption qenc = QlieEncryption.Create(version, game_key);
         #endregion
 
@@ -401,22 +399,20 @@ internal sealed class QlieEntry : PackedEntry
 
 internal partial class QliePACKUnpackOptions : ArcOptions
 {
-    public readonly QlieScheme Scheme;
-
-    public QliePACKUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.QlieScheme);
-        Names.Add(GuiStrings.DefaultEncryption);
-        if (Scheme?.KnownSchemes != null)
+    public SchemeSelector<byte[]> Scheme { get; } =
+        new(() =>
         {
-            foreach (KeyValuePair<string, byte[]> pair in Scheme.KnownSchemes)
+            QlieScheme scheme = DatabaseManager.Get<QlieScheme>();
+            List<SchemeChoice<byte[]>> choices =
+            [
+                SchemeSelector<byte[]>.Default(GuiStrings.DefaultEncryption),
+            ];
+            foreach ((string name, byte[] key) in scheme.KnownSchemes)
             {
-                Names.Add(pair.Key);
+                choices.Add(SchemeSelector<byte[]>.Known(name, key));
             }
-        }
-    }
+            return choices;
+        });
 
     [ObservableProperty]
     public partial string FKeyPath { get; set; }
@@ -426,14 +422,6 @@ internal partial class QliePACKUnpackOptions : ArcOptions
 
     [ObservableProperty]
     public partial bool SaveHash { get; set; }
-
-    [ObservableProperty]
-    public partial ObservableCollection<string> Names { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string SelectedName { get; set; } = GuiStrings.DefaultEncryption;
-
-    public byte[] Key => Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName);
 }
 
 internal partial class QliePACKPackOptions : ArcOptions

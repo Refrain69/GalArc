@@ -3,6 +3,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:db="using:GalArc.Models.Database.Commons"
   xmlns:i="using:GalArc.I18n"
   xmlns:local="using:GalArc.Models.Formats.Siglus"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,8 +20,14 @@
     <TextBlock Text="{x:Static i:GuiStrings.SelectEncScheme}" />
     <ComboBox
       HorizontalAlignment="Stretch"
-      ItemsSource="{Binding Names}"
-      SelectedItem="{Binding SelectedName, Mode=TwoWay}"
-    />
+      ItemsSource="{Binding Scheme.Choices}"
+      SelectedItem="{Binding Scheme.SelectedChoice, Mode=TwoWay}"
+    >
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="db:SchemeChoice">
+          <TextBlock Text="{Binding DisplayName}" />
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
   </StackPanel>
 </UserControl>

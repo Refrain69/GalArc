@@ -1,10 +1,5 @@
-using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
-using Avalonia.Controls;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
@@ -26,16 +21,11 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
     public override void Unpack(string filePath, string folderPath)
     {
+        string archiveName = Path.GetFileName(filePath);
         AgsScheme.AgsKey key = null;
         bool isXored =
-            CurrentUnpackOptions.SelectedFileMap != null
-            && CurrentUnpackOptions.Scheme.EncryptedArchives.Any(s =>
-                StringComparer.OrdinalIgnoreCase.Equals(s, Path.GetFileName(filePath))
-            )
-            && CurrentUnpackOptions.SelectedFileMap.TryGetValue(
-                Path.GetFileName(filePath),
-                out key
-            );
+            DatabaseManager.Get<AgsScheme>().IsEncryptedArchive(archiveName)
+            && CurrentUnpackOptions.Scheme.SelectedKey?.TryGetValue(archiveName, out key) == true;
         using FileStream fs = File.OpenRead(filePath);
         using BinaryReader br = new(fs);
         fs.Position = 4;
@@ -67,7 +57,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable
             string fileName = Path.Combine(folderPath, entry.Name);
             if (isXored)
             {
-                Decrypt(data, (byte)key.Initial, (byte)key.Increment);
+                Decrypt(data, key.Initial, key.Increment);
             }
             File.WriteAllBytes(fileName, data);
             ProgressManager.Progress();
@@ -124,33 +114,24 @@ internal class DAT : ArcFormat, IUnpackConfigurable
     }
 }
 
-internal partial class AgsDATUnpackOptions : ArcOptions
+internal sealed class AgsDATUnpackOptions : ArcOptions
 {
-    public readonly AgsScheme Scheme;
-
-    public AgsDATUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme =
-            DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.AgsScheme)
-            ?? new AgsScheme();
-        Names.Add(GuiStrings.NoEncryption);
-        if (Scheme?.KnownSchemes != null)
+    public SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>> Scheme { get; } =
+        new(() =>
         {
-            foreach (string name in Scheme.KnownSchemes.Keys)
+            AgsScheme scheme = DatabaseManager.Get<AgsScheme>();
+            List<SchemeChoice<IReadOnlyDictionary<string, AgsScheme.AgsKey>>> choices =
+            [
+                SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>>.None(
+                    GuiStrings.NoEncryption
+                ),
+            ];
+            foreach ((string name, Dictionary<string, AgsScheme.AgsKey> map) in scheme.KnownSchemes)
             {
-                Names.Add(name);
+                choices.Add(
+                    SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>>.Known(name, map)
+                );
             }
-        }
-    }
-
-    [ObservableProperty]
-    public partial ObservableCollection<string> Names { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string SelectedName { get; set; } = GuiStrings.NoEncryption;
-
-    public Dictionary<string, AgsScheme.AgsKey> SelectedFileMap =>
-        Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName);
+            return choices;
+        });
 }

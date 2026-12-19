@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Progress;
@@ -37,7 +35,7 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
         foreach (string file in files)
         {
             using FileStream fs = File.Open(file, FileMode.Open, FileAccess.ReadWrite);
-            Decrypt(fs, CurrentUnpackOptions.Key);
+            Decrypt(fs, CurrentUnpackOptions.Scheme.SelectedKey);
             ProgressManager.Progress();
         }
     }
@@ -74,34 +72,24 @@ internal partial class LightvnVNDATUnpackOptions : ArcOptions
         0x30,
     ];
 
-    public readonly LightvnScheme Scheme;
-
-    public LightvnVNDATUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.LightvnScheme);
-        Names.Add(GuiStrings.DefaultEncryption);
-        if (Scheme?.KnownSchemes != null)
+    public SchemeSelector<byte[]> Scheme { get; } =
+        new(() =>
         {
-            foreach (KeyValuePair<string, byte[]> pair in Scheme.KnownSchemes)
+            LightvnScheme scheme = DatabaseManager.Get<LightvnScheme>();
+            List<SchemeChoice<byte[]>> choices =
+            [
+                SchemeSelector<byte[]>.Default(GuiStrings.DefaultEncryption, DefaultKey),
+            ];
+            foreach ((string name, byte[] key) in scheme.KnownSchemes)
             {
-                Names.Add(pair.Key);
+                choices.Add(SchemeSelector<byte[]>.Known(name, key));
             }
-        }
-    }
+            return choices;
+        });
 
     [ObservableProperty]
     public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
 
     [ObservableProperty]
     public partial Encoding Encoding { get; set; } = Encoding.UTF8;
-
-    [ObservableProperty]
-    public partial ObservableCollection<string> Names { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string SelectedName { get; set; } = GuiStrings.DefaultEncryption;
-
-    public byte[] Key => Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName) ?? DefaultKey;
 }

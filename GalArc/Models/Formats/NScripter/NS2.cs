@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Avalonia.Controls;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
@@ -35,11 +32,12 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
         uint dataOffset = BitConverter.ToUInt32(data, 0);
         if (dataOffset > data.Length)
         {
-            if (string.IsNullOrEmpty(CurrentUnpackOptions.Key))
+            string key = CurrentUnpackOptions.Scheme.SelectedKey;
+            if (string.IsNullOrEmpty(key))
             {
                 throw new InvalidArchiveException(MsgStrings.NeedDec);
             }
-            Ns2Decryptor decryptor = new(data, Encoding.ASCII.GetBytes(CurrentUnpackOptions.Key));
+            Ns2Decryptor decryptor = new(data, Encoding.ASCII.GetBytes(key));
             decryptor.Decrypt();
         }
         using MemoryStream ms = new(data);
@@ -120,32 +118,22 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
     }
 }
 
-internal partial class NScripterNS2UnpackOptions : ArcOptions
+internal sealed class NScripterNS2UnpackOptions : ArcOptions
 {
-    public readonly Ns2Scheme Scheme;
-
-    public NScripterNS2UnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.Ns2Scheme);
-        Names.Add(GuiStrings.NoEncryption);
-        if (Scheme?.KnownSchemes != null)
+    public SchemeSelector<string> Scheme { get; } =
+        new(() =>
         {
-            foreach (KeyValuePair<string, string> pair in Scheme.KnownSchemes)
+            Ns2Scheme scheme = DatabaseManager.Get<Ns2Scheme>();
+            List<SchemeChoice<string>> choices =
+            [
+                SchemeSelector<string>.None(GuiStrings.NoEncryption),
+            ];
+            foreach ((string name, string key) in scheme.KnownSchemes)
             {
-                Names.Add(pair.Key);
+                choices.Add(SchemeSelector<string>.Known(name, key));
             }
-        }
-    }
-
-    [ObservableProperty]
-    public partial ObservableCollection<string> Names { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string SelectedName { get; set; } = GuiStrings.NoEncryption;
-
-    public string Key => Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName);
+            return choices;
+        });
 }
 
 internal sealed class Ns2Decryptor

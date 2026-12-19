@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
-using Avalonia.Controls;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -90,9 +87,9 @@ internal class PCK : ArcFormat, IUnpackConfigurable
 
         byte[] key = header.UseExtraKey
             ? (
-                CurrentUnpackOptions.TryEachKey
-                    ? TryAllSchemes(entries[0], 0, CurrentUnpackOptions)
-                    : CurrentUnpackOptions.Key
+                CurrentUnpackOptions.Scheme.IsTryAll
+                    ? TryAllSchemes(entries[0], 0)
+                    : CurrentUnpackOptions.Scheme.SelectedKey
             )
             : null;
         foreach (ScenePckEntry entry in entries)
@@ -152,21 +149,18 @@ internal class PCK : ArcFormat, IUnpackConfigurable
         return true;
     }
 
-    protected static byte[] TryAllSchemes(
-        ScenePckEntry entry,
-        int type,
-        SiglusPCKUnpackOptions options
-    )
+    protected static byte[] TryAllSchemes(ScenePckEntry entry, int type)
     {
-        if (options.Scheme?.KnownSchemes is null)
+        Dictionary<string, byte[]> knownSchemes = DatabaseManager.Get<SiglusScheme>().KnownSchemes;
+        if (knownSchemes.Count == 0)
         {
             Logger.Info(MsgStrings.KeyNotFound);
             return null;
         }
-        foreach (var scheme in options.Scheme.KnownSchemes)
+        foreach (KeyValuePair<string, byte[]> scheme in knownSchemes)
         {
             byte[] key = scheme.Value;
-            if (key.Length != 16)
+            if (key is null || key.Length != 16)
             {
                 continue;
             }
@@ -182,31 +176,20 @@ internal class PCK : ArcFormat, IUnpackConfigurable
     }
 }
 
-internal partial class SiglusPCKUnpackOptions : ArcOptions
+internal sealed class SiglusPCKUnpackOptions : ArcOptions
 {
-    public readonly SiglusScheme Scheme;
-
-    public SiglusPCKUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.SiglusScheme);
-        Names.Add(GuiStrings.TryEveryEnc);
-        if (Scheme?.KnownSchemes != null)
+    public SchemeSelector<byte[]> Scheme { get; } =
+        new(() =>
         {
-            foreach (KeyValuePair<string, byte[]> item in Scheme.KnownSchemes)
+            SiglusScheme scheme = DatabaseManager.Get<SiglusScheme>();
+            List<SchemeChoice<byte[]>> choices =
+            [
+                SchemeSelector<byte[]>.TryAll(GuiStrings.TryEveryEnc),
+            ];
+            foreach ((string name, byte[] key) in scheme.KnownSchemes)
             {
-                Names.Add(item.Key);
+                choices.Add(SchemeSelector<byte[]>.Known(name, key));
             }
-        }
-    }
-
-    [ObservableProperty]
-    public partial ObservableCollection<string> Names { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string SelectedName { get; set; } = GuiStrings.TryEveryEnc;
-
-    public byte[] Key => Scheme?.KnownSchemes?.GetValueOrDefault(SelectedName);
-    public bool TryEachKey => SelectedName == GuiStrings.TryEveryEnc;
+            return choices;
+        });
 }
