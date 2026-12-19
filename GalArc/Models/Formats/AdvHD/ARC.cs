@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -21,7 +20,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private AdvHDARCPackOptions CurrentPackOptions => field ??= new();
+    private ScriptEncryptVersionOptions CurrentPackOptions => field ??= new([1, 2], 2);
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly string[] EncryptedFileExtV1 = ["wsc", "scr"];
@@ -313,14 +312,3 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     }
 }
 
-internal partial class AdvHDARCPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool EncryptScripts { get; set; } = true;
-
-    [ObservableProperty]
-    public partial int Version { get; set; } = 2;
-
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2];
-}

@@ -16,7 +16,24 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
     private const string Magic = "pack";
 
-    private AgsDATUnpackOptions CurrentUnpackOptions => field ??= new();
+    private SchemeOnlyOptions<IReadOnlyDictionary<string, AgsScheme.AgsKey>> CurrentUnpackOptions =>
+        field ??= new(() =>
+        {
+            AgsScheme scheme = DatabaseManager.Get<AgsScheme>();
+            List<SchemeChoice<IReadOnlyDictionary<string, AgsScheme.AgsKey>>> choices =
+            [
+                SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>>.None(
+                    GuiStrings.NoEncryption
+                ),
+            ];
+            foreach ((string name, Dictionary<string, AgsScheme.AgsKey> map) in scheme.KnownSchemes)
+            {
+                choices.Add(
+                    SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>>.Known(name, map)
+                );
+            }
+            return choices;
+        });
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     public override void Unpack(string filePath, string folderPath)
@@ -114,24 +131,3 @@ internal class DAT : ArcFormat, IUnpackConfigurable
     }
 }
 
-internal sealed class AgsDATUnpackOptions : ArcOptions
-{
-    public SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>> Scheme { get; } =
-        new(() =>
-        {
-            AgsScheme scheme = DatabaseManager.Get<AgsScheme>();
-            List<SchemeChoice<IReadOnlyDictionary<string, AgsScheme.AgsKey>>> choices =
-            [
-                SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>>.None(
-                    GuiStrings.NoEncryption
-                ),
-            ];
-            foreach ((string name, Dictionary<string, AgsScheme.AgsKey> map) in scheme.KnownSchemes)
-            {
-                choices.Add(
-                    SchemeSelector<IReadOnlyDictionary<string, AgsScheme.AgsKey>>.Known(name, map)
-                );
-            }
-            return choices;
-        });
-}

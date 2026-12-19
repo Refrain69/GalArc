@@ -16,7 +16,20 @@ internal class PCK : ArcFormat, IUnpackConfigurable
     public override string Name => "PCK";
     public override string Description => "Siglus Engine Scene.pck Archive";
 
-    protected SiglusPCKUnpackOptions CurrentUnpackOptions => field ??= new();
+    protected SchemeOnlyOptions<byte[]> CurrentUnpackOptions =>
+        field ??= new(() =>
+        {
+            SiglusScheme scheme = DatabaseManager.Get<SiglusScheme>();
+            List<SchemeChoice<byte[]>> choices =
+            [
+                SchemeSelector<byte[]>.TryAll(GuiStrings.TryEveryEnc),
+            ];
+            foreach ((string name, byte[] key) in scheme.KnownSchemes)
+            {
+                choices.Add(SchemeSelector<byte[]>.Known(name, key));
+            }
+            return choices;
+        });
     public virtual ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class ScenePckHeader
@@ -176,20 +189,3 @@ internal class PCK : ArcFormat, IUnpackConfigurable
     }
 }
 
-internal sealed class SiglusPCKUnpackOptions : ArcOptions
-{
-    public SchemeSelector<byte[]> Scheme { get; } =
-        new(() =>
-        {
-            SiglusScheme scheme = DatabaseManager.Get<SiglusScheme>();
-            List<SchemeChoice<byte[]>> choices =
-            [
-                SchemeSelector<byte[]>.TryAll(GuiStrings.TryEveryEnc),
-            ];
-            foreach ((string name, byte[] key) in scheme.KnownSchemes)
-            {
-                choices.Add(SchemeSelector<byte[]>.Known(name, key));
-            }
-            return choices;
-        });
-}

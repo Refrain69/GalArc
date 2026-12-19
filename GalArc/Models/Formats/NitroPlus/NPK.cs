@@ -21,7 +21,8 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "NitroPlus NPK Archive";
     public override bool CanWrite => true;
 
-    private NitroPlusNPKUnpackOptions CurrentUnpackOptions => field ??= new();
+    private EncodingSchemeOptions<byte[]> CurrentUnpackOptions =>
+        field ??= new(CreateSchemeChoices);
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private NitroPlusNPKPackOptions CurrentPackOptions => field ??= new();
@@ -338,33 +339,21 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         tableStream.CopyTo(finalCryptoStream);
     }
 
-    internal static SchemeSelector<byte[]> CreateSchemeSelector() =>
-        new(() =>
+    internal static IReadOnlyList<SchemeChoice<byte[]>> CreateSchemeChoices()
+    {
+        NpkScheme scheme = DatabaseManager.Get<NpkScheme>();
+        List<SchemeChoice<byte[]>> choices = [];
+        foreach ((string name, byte[] key) in scheme.KnownSchemes)
         {
-            NpkScheme scheme = DatabaseManager.Get<NpkScheme>();
-            List<SchemeChoice<byte[]>> choices = [];
-            foreach ((string name, byte[] key) in scheme.KnownSchemes)
-            {
-                choices.Add(SchemeSelector<byte[]>.Known(name, key));
-            }
-            return choices;
-        });
-}
-
-internal partial class NitroPlusNPKUnpackOptions : ArcOptions
-{
-    public SchemeSelector<byte[]> Scheme { get; } = NPK.CreateSchemeSelector();
-
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
-
-    [ObservableProperty]
-    public partial Encoding Encoding { get; set; } = Encoding.UTF8;
+            choices.Add(SchemeSelector<byte[]>.Known(name, key));
+        }
+        return choices;
+    }
 }
 
 internal partial class NitroPlusNPKPackOptions : ArcOptions
 {
-    public SchemeSelector<byte[]> Scheme { get; } = NPK.CreateSchemeSelector();
+    public SchemeSelector<byte[]> Scheme { get; } = new(NPK.CreateSchemeChoices);
 
     [ObservableProperty]
     public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;

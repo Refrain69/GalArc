@@ -16,7 +16,7 @@ internal class MCDAT : ArcFormat
         ProgressManager.SetMax(1);
         File.Copy(input, output, true);
         using FileStream fs = File.Open(output, FileMode.Open, FileAccess.ReadWrite);
-        Decrypt(fs, LightvnVNDATUnpackOptions.DefaultKey);
+        Decrypt(fs, VNDAT.DefaultKey);
         ProgressManager.Progress();
     }
 

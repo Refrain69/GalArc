@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -20,7 +19,7 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private MajiroARCPackOptions CurrentPackOptions => field ??= new();
+    private ScriptEncryptVersionOptions CurrentPackOptions => field ??= new([1, 2, 3], 1);
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "MajiroArcV{0}.000\0";
@@ -1285,14 +1284,3 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     private static partial Regex MajiroMagicRegex();
 }
 
-internal partial class MajiroARCPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool EncryptScripts { get; set; } = true;
-
-    [ObservableProperty]
-    public partial int Version { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2, 3];
-}

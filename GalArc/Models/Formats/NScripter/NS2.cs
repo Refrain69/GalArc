@@ -17,7 +17,20 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
     public override string Description => "NScripter NS2 Archive";
     public override bool CanWrite => true;
 
-    private NScripterNS2UnpackOptions CurrentUnpackOptions => field ??= new();
+    private SchemeOnlyOptions<string> CurrentUnpackOptions =>
+        field ??= new(() =>
+        {
+            Ns2Scheme scheme = DatabaseManager.Get<Ns2Scheme>();
+            List<SchemeChoice<string>> choices =
+            [
+                SchemeSelector<string>.None(GuiStrings.NoEncryption),
+            ];
+            foreach ((string name, string key) in scheme.KnownSchemes)
+            {
+                choices.Add(SchemeSelector<string>.Known(name, key));
+            }
+            return choices;
+        });
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class Ns2Entry : PackedEntry
@@ -118,23 +131,6 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
     }
 }
 
-internal sealed class NScripterNS2UnpackOptions : ArcOptions
-{
-    public SchemeSelector<string> Scheme { get; } =
-        new(() =>
-        {
-            Ns2Scheme scheme = DatabaseManager.Get<Ns2Scheme>();
-            List<SchemeChoice<string>> choices =
-            [
-                SchemeSelector<string>.None(GuiStrings.NoEncryption),
-            ];
-            foreach ((string name, string key) in scheme.KnownSchemes)
-            {
-                choices.Add(SchemeSelector<string>.Known(name, key));
-            }
-            return choices;
-        });
-}
 
 internal sealed class Ns2Decryptor
 {
