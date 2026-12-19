@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -18,10 +17,6 @@ internal class ARC : ArcFormat, IPackConfigurable
 
     private Ai6WinARCPackOptions _packOptions;
     public ArcOptions PackOptions => _packOptions ??= new Ai6WinARCPackOptions();
-
-    private UserControl _packWidget;
-    public UserControl PackWidget =>
-        _packWidget ??= new Ai6WinARCPackWidget() { DataContext = PackOptions };
 
     private class ArcEntry : PackedEntry
     {
