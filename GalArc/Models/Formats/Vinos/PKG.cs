@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using System.Text;
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
@@ -24,7 +22,10 @@ internal class PKG : ArcFormat, IUnpackConfigurable
     public override void Unpack(string filePath, string folderPath)
     {
         string password = null;
-        CurrentUnpackOptions.SelectedKey?.TryGetValue(Path.GetFileName(filePath), out password);
+        CurrentUnpackOptions.Scheme.SelectedKey?.TryGetValue(
+            Path.GetFileName(filePath),
+            out password
+        );
         ProgressManager.SetMax(1);
         ZipFile.ExtractToDirectory(
             filePath,
@@ -42,32 +43,23 @@ internal class PKG : ArcFormat, IUnpackConfigurable
 
 internal partial class VinosPKGUnpackOptions : ArcOptions
 {
-    public readonly VinosScheme Scheme;
-
-    public VinosPKGUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.VinosScheme);
-        if (Scheme?.KnownSchemes != null)
+    public SchemeSelector<IReadOnlyDictionary<string, string>> Scheme { get; } =
+        new(() =>
         {
-            KnownSchemes = Scheme.KnownSchemes;
-            SelectedKey = KnownSchemes.Values.FirstOrDefault();
-        }
-    }
+            VinosScheme scheme = DatabaseManager.Get<VinosScheme>();
+            List<SchemeChoice<IReadOnlyDictionary<string, string>>> choices = [];
+            foreach ((string name, Dictionary<string, string> passwords) in scheme.KnownSchemes)
+            {
+                choices.Add(
+                    SchemeSelector<IReadOnlyDictionary<string, string>>.Known(name, passwords)
+                );
+            }
+            return choices;
+        });
 
     [ObservableProperty]
     public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
 
     [ObservableProperty]
     public partial Encoding Encoding { get; set; } = Encoding.UTF8;
-
-    [ObservableProperty]
-    public partial IReadOnlyDictionary<
-        string,
-        Dictionary<string, string>
-    > KnownSchemes { get; set; } = new Dictionary<string, Dictionary<string, string>>();
-
-    [ObservableProperty]
-    public partial Dictionary<string, string> SelectedKey { get; set; }
 }

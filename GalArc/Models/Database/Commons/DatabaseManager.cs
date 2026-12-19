@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Settings;
@@ -82,19 +81,6 @@ internal static class DatabaseManager
         _schemeCache.Clear();
         _listCache.Clear();
         Reloaded?.Invoke(null, EventArgs.Empty);
-    }
-
-    // Temporary bridge removed once all format options migrate to SchemeSelector.
-    public static T LoadScheme<T>(JsonTypeInfo<T> _)
-        where T : class, ISchemeFile<T> => Get<T>();
-
-    // Temporary bridge removed once NekoPack migrates to GetList.
-    public static void LoadList(string name, Action<string> action)
-    {
-        foreach (string line in GetList(name))
-        {
-            action(line);
-        }
     }
 
     private static (string Path, SchemeLoadStatus Status) ResolveFilePath(string fileName)

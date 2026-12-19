@@ -5,7 +5,6 @@ using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
@@ -71,7 +70,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         using Aes aes = Aes.Create();
         aes.Mode = CipherMode.CBC;
         aes.Padding = PaddingMode.PKCS7;
-        aes.Key = CurrentUnpackOptions.SelectedKey;
+        aes.Key = CurrentUnpackOptions.Scheme.SelectedKey ?? throw new InvalidSchemeException();
         aes.IV = IV;
         using (SubStream encryptedTableStream = new(fs, fs.Position, entryTableSize))
         {
@@ -196,7 +195,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         using Aes aes = Aes.Create();
         aes.Mode = CipherMode.CBC;
         aes.Padding = PaddingMode.PKCS7;
-        aes.Key = CurrentPackOptions.SelectedKey;
+        aes.Key = CurrentPackOptions.Scheme.SelectedKey ?? throw new InvalidSchemeException();
         aes.IV = IV;
         foreach (string file in files)
         {
@@ -338,29 +337,22 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         tableStream.Position = 0;
         tableStream.CopyTo(finalCryptoStream);
     }
+    internal static SchemeSelector<byte[]> CreateSchemeSelector() =>
+        new(() =>
+        {
+            NpkScheme scheme = DatabaseManager.Get<NpkScheme>();
+            List<SchemeChoice<byte[]>> choices = [];
+            foreach ((string name, byte[] key) in scheme.KnownSchemes)
+            {
+                choices.Add(SchemeSelector<byte[]>.Known(name, key));
+            }
+            return choices;
+        });
 }
 
 internal partial class NitroPlusNPKUnpackOptions : ArcOptions
 {
-    public readonly NpkScheme Scheme;
-
-    public NitroPlusNPKUnpackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.NpkScheme);
-        if (Scheme?.KnownSchemes != null)
-        {
-            KnownSchemes = Scheme.KnownSchemes;
-            SelectedKey = KnownSchemes.Values.FirstOrDefault();
-        }
-    }
-
-    [ObservableProperty]
-    public partial IReadOnlyDictionary<string, byte[]> KnownSchemes { get; set; }
-
-    [ObservableProperty]
-    public partial byte[] SelectedKey { get; set; }
+    public SchemeSelector<byte[]> Scheme { get; } = NPK.CreateSchemeSelector();
 
     [ObservableProperty]
     public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
@@ -371,25 +363,7 @@ internal partial class NitroPlusNPKUnpackOptions : ArcOptions
 
 internal partial class NitroPlusNPKPackOptions : ArcOptions
 {
-    public readonly NpkScheme Scheme;
-
-    public NitroPlusNPKPackOptions()
-    {
-        if (Design.IsDesignMode)
-            return;
-        Scheme = DatabaseManager.LoadScheme(DatabaseSerializationContext.Default.NpkScheme);
-        if (Scheme?.KnownSchemes != null)
-        {
-            KnownSchemes = Scheme.KnownSchemes;
-            SelectedKey = KnownSchemes.Values.FirstOrDefault();
-        }
-    }
-
-    [ObservableProperty]
-    public partial IReadOnlyDictionary<string, byte[]> KnownSchemes { get; set; }
-
-    [ObservableProperty]
-    public partial byte[] SelectedKey { get; set; }
+    public SchemeSelector<byte[]> Scheme { get; } = NPK.CreateSchemeSelector();
 
     [ObservableProperty]
     public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
