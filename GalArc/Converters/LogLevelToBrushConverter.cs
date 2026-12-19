@@ -14,6 +14,7 @@ internal sealed class LogLevelToBrushConverter : IValueConverter
             ? level switch
             {
                 LogLevel.Info => Brushes.Green,
+                LogLevel.Warning => Brushes.Orange,
                 LogLevel.Error => Brushes.Red,
                 _ => Brushes.Gray,
             }

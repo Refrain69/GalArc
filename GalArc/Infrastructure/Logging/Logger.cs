@@ -49,6 +49,15 @@ internal static class Logger
         Log(message, LogLevel.Info);
     }
 
+    public static void Warning(string message, params object[] args)
+    {
+        if (args?.Length > 0)
+        {
+            message = string.Format(message, args);
+        }
+        Log(message, LogLevel.Warning);
+    }
+
     public static void Error(string message, params object[] args)
     {
         if (args?.Length > 0)
