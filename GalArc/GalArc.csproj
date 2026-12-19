@@ -17,8 +17,18 @@
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <DebugType>none</DebugType>
-    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
   </PropertyGroup>
+
+  <Target
+    Name="RemovePublishPdbs"
+    AfterTargets="Publish"
+    Condition="'$(Configuration)'=='Release'"
+  >
+    <ItemGroup>
+      <_PublishPdbs Include="$(PublishDir)**/*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_PublishPdbs)" />
+  </Target>
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
