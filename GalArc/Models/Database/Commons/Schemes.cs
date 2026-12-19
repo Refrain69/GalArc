@@ -4,11 +4,7 @@ namespace GalArc.Models.Database.Commons;
 
 internal sealed class AgsScheme : ArcScheme
 {
-    public sealed class AgsKey
-    {
-        public int Initial { get; set; }
-        public int Increment { get; set; }
-    }
+    public sealed record AgsKey(byte Initial, byte Increment);
 
     public Dictionary<string, Dictionary<string, AgsKey>> KnownSchemes { get; set; }
 
