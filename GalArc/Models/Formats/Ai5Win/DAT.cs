@@ -21,22 +21,22 @@ internal class DAT : ARC
         fs.Position = 0;
         int fileCount = (int)(br.ReadInt32() ^ key);
         fs.Position = 0x23;
-        ArcScheme scheme = new();
-        scheme.NameKey = br.ReadByte();
-        scheme.SizeKey = key;
-        scheme.OffsetKey = key;
+        ArcKeys keys = new();
+        keys.NameKey = br.ReadByte();
+        keys.SizeKey = key;
+        keys.OffsetKey = key;
 
         fs.Position = 8;
         ProgressManager.SetMax(fileCount);
 
         for (int i = 0; i < fileCount; i++)
         {
-            uint size = br.ReadUInt32() ^ scheme.SizeKey;
-            uint offset = br.ReadUInt32() ^ scheme.OffsetKey;
+            uint size = br.ReadUInt32() ^ keys.SizeKey;
+            uint offset = br.ReadUInt32() ^ keys.OffsetKey;
             byte[] nameBuffer = br.ReadBytes(NameLength);
             for (int j = 0; j < NameLength; j++)
             {
-                nameBuffer[j] ^= scheme.NameKey;
+                nameBuffer[j] ^= keys.NameKey;
             }
             string name = ArcEncoding.Shift_JIS.GetString(nameBuffer).TrimEnd('\0');
             string path = Path.Combine(folderPath, name);

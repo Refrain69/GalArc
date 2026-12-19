@@ -63,8 +63,8 @@ internal class ARC : ArcFormat
             try
             {
                 entries.Clear();
-                ArcScheme scheme = new();
-                scheme.GuessScheme(br, fileCount, nameLength);
+                ArcKeys keys = new();
+                keys.Guess(br, fileCount, nameLength);
                 br.BaseStream.Position = 4;
                 for (int i = 0; i < fileCount; i++)
                 {
@@ -72,12 +72,12 @@ internal class ARC : ArcFormat
                     byte[] nameBuf = br.ReadBytes(nameLength);
                     for (int j = 0; j < nameLength; j++)
                     {
-                        nameBuf[j] ^= scheme.NameKey;
+                        nameBuf[j] ^= keys.NameKey;
                     }
                     entry.Name = ArcEncoding.Shift_JIS.GetString(nameBuf).TrimEnd('\0');
                     entry.Path = Path.Combine(folderPath, entry.Name);
-                    entry.Size = br.ReadUInt32() ^ scheme.SizeKey;
-                    entry.Offset = br.ReadUInt32() ^ scheme.OffsetKey;
+                    entry.Size = br.ReadUInt32() ^ keys.SizeKey;
+                    entry.Offset = br.ReadUInt32() ^ keys.OffsetKey;
                     entries.Add(entry);
                 }
                 return;
@@ -87,13 +87,13 @@ internal class ARC : ArcFormat
         throw new InvalidOperationException("Failed to read index.");
     }
 
-    protected class ArcScheme
+    protected class ArcKeys
     {
         public byte NameKey { get; set; }
         public uint SizeKey { get; set; }
         public uint OffsetKey { get; set; }
 
-        public void GuessScheme(BinaryReader br, int fileCount, int nameLen)
+        public void Guess(BinaryReader br, int fileCount, int nameLen)
         {
             // guess name key
             br.BaseStream.Position = nameLen + 3; // last byte of name , hopefully 0x00
