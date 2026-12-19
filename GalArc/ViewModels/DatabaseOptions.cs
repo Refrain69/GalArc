@@ -22,13 +22,21 @@ internal partial class DatabaseOptions : SettingOptions
         if (folders.Count > 0)
         {
             DatabasePath = folders[0].Path.LocalPath;
+            DatabaseManager.Reload();
         }
+    }
+
+    [RelayCommand]
+    private void ReloadDatabase()
+    {
+        DatabaseManager.Reload();
     }
 
     [RelayCommand]
     private void ResetDatabasePath()
     {
         DatabasePath = DatabaseManager.DefaultPath;
+        DatabaseManager.Reload();
     }
 
     partial void OnDatabasePathChanged(string value)

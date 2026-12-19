@@ -601,6 +601,15 @@ namespace GalArc.I18n {
         }
         
         /// <summary>
+        ///   查找类似 Reload 的本地化字符串。
+        /// </summary>
+        public static string Reload {
+            get {
+                return ResourceManager.GetString("Reload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Reset 的本地化字符串。
         /// </summary>
         public static string Reset {

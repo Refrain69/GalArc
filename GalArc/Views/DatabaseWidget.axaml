@@ -16,12 +16,17 @@
   </Design.DataContext>
 
   <StackPanel Spacing="10">
-    <TextBlock Text="{Binding Source={x:Static i:GuiStrings.DatabasePath}, StringFormat={}{0}*}" />
-    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+    <TextBlock Text="{x:Static i:GuiStrings.DatabasePath}" />
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
       <TextBox Text="{Binding DatabasePath, Mode=TwoWay}" />
       <Button Grid.Column="1" Command="{Binding BrowseDatabasePathCommand}" Content="..." />
       <Button
         Grid.Column="2"
+        Command="{Binding ReloadDatabaseCommand}"
+        Content="{x:Static i:GuiStrings.Reload}"
+      />
+      <Button
+        Grid.Column="3"
         Command="{Binding ResetDatabasePathCommand}"
         Content="{x:Static i:GuiStrings.Reset}"
       />

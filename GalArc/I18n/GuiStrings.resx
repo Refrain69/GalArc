@@ -297,6 +297,9 @@
   <data name="ProxyType" xml:space="preserve">
     <value>Proxy Type</value>
   </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
   <data name="Reset" xml:space="preserve">
     <value>Reset</value>
   </data>
