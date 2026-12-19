@@ -39,7 +39,7 @@ internal sealed class ViewLocatorGenerator : IIncrementalGenerator
                 predicate: static (s, _) => s is ClassDeclarationSyntax c && c.BaseList is not null,
                 transform: static (ctx, _) =>
                     ctx.SemanticModel.GetDeclaredSymbol((ClassDeclarationSyntax)ctx.Node)
-                        as INamedTypeSymbol
+                    as INamedTypeSymbol
             )
             .Where(static m => m is not null)!;
 
@@ -72,7 +72,9 @@ internal sealed class ViewLocatorGenerator : IIncrementalGenerator
                     {
                         mappings.Add(
                             new ViewMapping(
-                                classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                                classSymbol.ToDisplayString(
+                                    SymbolDisplayFormat.FullyQualifiedFormat
+                                ),
                                 explicitView,
                                 isSettingOption,
                                 depth
@@ -89,7 +91,9 @@ internal sealed class ViewLocatorGenerator : IIncrementalGenerator
                     {
                         mappings.Add(
                             new ViewMapping(
-                                classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                                classSymbol.ToDisplayString(
+                                    SymbolDisplayFormat.FullyQualifiedFormat
+                                ),
                                 derivedView,
                                 isSettingOption,
                                 depth
@@ -180,9 +184,7 @@ internal sealed class ViewLocatorGenerator : IIncrementalGenerator
             }
         }
 
-        return string.IsNullOrEmpty(ns)
-            ? $"global::{viewName}"
-            : $"global::{ns}.{viewName}";
+        return string.IsNullOrEmpty(ns) ? $"global::{viewName}" : $"global::{ns}.{viewName}";
     }
 
     private static string GenerateSource(List<ViewMapping> mappings)

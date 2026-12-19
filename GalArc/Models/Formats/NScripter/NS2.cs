@@ -131,7 +131,6 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
     }
 }
 
-
 internal sealed class Ns2Decryptor
 {
     private const int BlockSize = 32;

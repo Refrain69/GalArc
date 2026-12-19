@@ -127,9 +127,8 @@ internal abstract class SchemeOnlyOptions : ArcOptions
     public abstract ISchemeSelector SchemeSource { get; }
 }
 
-internal sealed class SchemeOnlyOptions<TKey>(
-    Func<IReadOnlyList<SchemeChoice<TKey>>> builder
-) : SchemeOnlyOptions
+internal sealed class SchemeOnlyOptions<TKey>(Func<IReadOnlyList<SchemeChoice<TKey>>> builder)
+    : SchemeOnlyOptions
 {
     public SchemeSelector<TKey> Scheme { get; } = new(builder);
     public override ISchemeSelector SchemeSource => Scheme;
@@ -146,9 +145,8 @@ internal abstract partial class EncodingSchemeOptions : ArcOptions
     public abstract ISchemeSelector SchemeSource { get; }
 }
 
-internal sealed class EncodingSchemeOptions<TKey>(
-    Func<IReadOnlyList<SchemeChoice<TKey>>> builder
-) : EncodingSchemeOptions
+internal sealed class EncodingSchemeOptions<TKey>(Func<IReadOnlyList<SchemeChoice<TKey>>> builder)
+    : EncodingSchemeOptions
 {
     public SchemeSelector<TKey> Scheme { get; } = new(builder);
     public override ISchemeSelector SchemeSource => Scheme;

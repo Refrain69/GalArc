@@ -311,4 +311,3 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
     }
 }
-

@@ -149,4 +149,3 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
     }
 }
-

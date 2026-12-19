@@ -1283,4 +1283,3 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     [GeneratedRegex(MagicPattern)]
     private static partial Regex MajiroMagicRegex();
 }
-

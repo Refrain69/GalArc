@@ -49,4 +49,3 @@ internal class PKG : ArcFormat, IUnpackConfigurable
         ProgressManager.Progress();
     }
 }
-
