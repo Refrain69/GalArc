@@ -1,4 +1,10 @@
 <Solution>
-  <Project Path="GalArc.Generator/GalArc.Generator.csproj" />
-  <Project Path="GalArc/GalArc.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/GalArc.Generator/GalArc.Generator.csproj" />
+    <Project Path="src/GalArc/GalArc.csproj" />
+  </Folder>
 </Solution>

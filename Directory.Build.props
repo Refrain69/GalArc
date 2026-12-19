@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <Authors>Refrain69</Authors>
+    <Version>2.0.6</Version>
+    <Copyright>Copyright © 2025-2026 Refrain69</Copyright>
+  </PropertyGroup>
+</Project>

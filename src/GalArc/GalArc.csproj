@@ -2,17 +2,12 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
-    <Nullable>disable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <PublishAot Condition="'$(Configuration)'=='Release'">true</PublishAot>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <NeutralLanguage>en-US</NeutralLanguage>
     <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
-    <Authors>Refrain69</Authors>
-    <Version>2.0.6</Version>
-    <Copyright>Copyright © 2025-2026 Refrain69</Copyright>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">

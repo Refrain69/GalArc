@@ -30,10 +30,10 @@ jobs:
           cache: true
           cache-dependency-path: '**/*.csproj'
 
-      - run: dotnet publish GalArc/GalArc.csproj -c Release -r ${{ matrix.runtime }} -p:ContinuousIntegrationBuild=true
+      - run: dotnet publish src/GalArc/GalArc.csproj -c Release -r ${{ matrix.runtime }} -p:ContinuousIntegrationBuild=true
 
       - shell: pwsh
-        run: Compress-Archive -Path GalArc/bin/Release/net11.0/${{ matrix.runtime }}/publish/* -DestinationPath ${{ matrix.artifact }}
+        run: Compress-Archive -Path src/GalArc/bin/Release/net11.0/${{ matrix.runtime }}/publish/* -DestinationPath ${{ matrix.artifact }}
 
       - uses: actions/upload-artifact@v7
         with:
