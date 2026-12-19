@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -326,14 +325,12 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
 internal partial class ArtemisPFSPackOptions : ArcOptions
 {
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
+    public IReadOnlyList<Encoding> Encodings { get; } = ArcEncoding.SupportedEncodings;
 
     [ObservableProperty]
     public partial Encoding Encoding { get; set; } = Encoding.UTF8;
 
-    [ObservableProperty]
-    public partial ObservableCollection<int> Versions { get; set; } = [8, 6, 2];
+    public IReadOnlyList<int> Versions { get; } = [8, 6, 2];
 
     [ObservableProperty]
     public partial int Version { get; set; } = 8;

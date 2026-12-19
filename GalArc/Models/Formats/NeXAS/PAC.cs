@@ -312,8 +312,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
 internal partial class NeXASPACPackOptions : ArcOptions
 {
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
+    public IReadOnlyList<Encoding> Encodings { get; } = ArcEncoding.SupportedEncodings;
 
     [ObservableProperty]
     public partial Encoding Encoding { get; set; } = Encoding.UTF8;
@@ -321,8 +320,7 @@ internal partial class NeXASPACPackOptions : ArcOptions
     [ObservableProperty]
     public partial int Version { get; set; } = 2;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2];
+    public IReadOnlyList<int> Versions { get; } = [1, 2];
 
     [ObservableProperty]
     public partial PAC.Method Method { get; set; } = PAC.Method.None;

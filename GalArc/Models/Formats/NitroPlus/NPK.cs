@@ -355,20 +355,17 @@ internal partial class NitroPlusNPKPackOptions : ArcOptions
 {
     public SchemeSelector<byte[]> Scheme { get; } = new(NPK.CreateSchemeChoices);
 
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
+    public IReadOnlyList<Encoding> Encodings { get; } = ArcEncoding.SupportedEncodings;
 
     [ObservableProperty]
     public partial Encoding Encoding { get; set; } = Encoding.UTF8;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<int> MajorVersions { get; set; } = [2, 3];
+    public IReadOnlyList<int> MajorVersions { get; } = [2, 3];
 
     [ObservableProperty]
     public partial int MajorVersion { get; set; } = 3;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<int> MinorVersions { get; set; } = [1, 2];
+    public IReadOnlyList<int> MinorVersions { get; } = [1, 2];
 
     [ObservableProperty]
     public partial int MinorVersion { get; set; } = 2;

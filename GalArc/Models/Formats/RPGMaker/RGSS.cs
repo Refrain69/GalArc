@@ -258,8 +258,7 @@ internal partial class RPGMakerRGSSPackOptions : ArcOptions
     [ObservableProperty]
     public partial int Version { get; set; } = 3;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 3];
+    public IReadOnlyList<int> Versions { get; } = [1, 3];
 
     [ObservableProperty]
     public partial string Seed { get; set; } = "0";

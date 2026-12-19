@@ -295,8 +295,7 @@ internal class ARC : ArcFormat, IPackConfigurable
 
 internal partial class Ai6WinARCPackOptions : ArcOptions
 {
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2, 3];
+    public IReadOnlyList<int> Versions { get; } = [1, 2, 3];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCompressContentsVisible))]

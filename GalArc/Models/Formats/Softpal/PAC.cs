@@ -330,8 +330,7 @@ internal partial class SoftpalPACPackOptions : ArcOptions
     [NotifyPropertyChangedFor(nameof(CanComputeChecksum))]
     public partial int Version { get; set; } = 2;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2];
+    public IReadOnlyList<int> Versions { get; } = [1, 2];
 
     public bool CanComputeChecksum => Version == 2;
 }

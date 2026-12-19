@@ -264,6 +264,5 @@ internal partial class KirikiriXP3PackOptions : ArcOptions
     [ObservableProperty]
     public partial int Version { get; set; } = 2;
 
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2];
+    public IReadOnlyList<int> Versions { get; } = [1, 2];
 }
