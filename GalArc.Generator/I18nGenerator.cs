@@ -79,10 +79,7 @@ internal sealed class I18nGenerator : IIncrementalGenerator
         IncrementalValueProvider<ImmutableArray<AdditionalText>> jsonFiles = context
             .AdditionalTextsProvider.Where(static file =>
                 file.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
-                && (
-                    file.Path.Contains("/I18n/")
-                    || file.Path.Contains("\\I18n\\")
-                )
+                && (file.Path.Contains("/I18n/") || file.Path.Contains("\\I18n\\"))
             )
             .Collect();
 
@@ -135,7 +132,13 @@ internal sealed class I18nGenerator : IIncrementalGenerator
             return;
         }
 
-        if (!TryParseFlatJson(neutralFile.Content, out Dictionary<string, string> neutral, out string err))
+        if (
+            !TryParseFlatJson(
+                neutralFile.Content,
+                out Dictionary<string, string> neutral,
+                out string err
+            )
+        )
         {
             spc.ReportDiagnostic(
                 Diagnostic.Create(InvalidJsonDiagnostic, Location.None, neutralFile.FileName, err)
@@ -280,7 +283,14 @@ internal sealed class I18nGenerator : IIncrementalGenerator
         HashSet<int> indices = [];
         foreach (Match match in PlaceholderRegex.Matches(value))
         {
-            if (int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int idx))
+            if (
+                int.TryParse(
+                    match.Groups[1].Value,
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out int idx
+                )
+            )
             {
                 indices.Add(idx);
             }
@@ -410,12 +420,7 @@ internal sealed class I18nGenerator : IIncrementalGenerator
         }
     }
 
-    private static bool TryReadString(
-        string s,
-        ref int pos,
-        out string value,
-        out string error
-    )
+    private static bool TryReadString(string s, ref int pos, out string value, out string error)
     {
         value = null;
         error = null;
