@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -17,10 +16,10 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "SFA AOS Archive";
     public override bool CanWrite => true;
 
-    private SFAAOSUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private SFAAOSPackOptions CurrentPackOptions => field ??= new();
+    private ScriptEncryptOptions CurrentPackOptions => field ??= new();
     public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
@@ -127,16 +126,4 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             bw.Write(entry.Size);
         }
     }
-}
-
-internal partial class SFAAOSUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
-}
-
-internal partial class SFAAOSPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool EncryptScripts { get; set; } = true;
 }

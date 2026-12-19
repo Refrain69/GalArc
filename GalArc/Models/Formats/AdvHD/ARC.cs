@@ -18,7 +18,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "AdvHD Archive";
     public override bool CanWrite => true;
 
-    private AdvHDARCUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private AdvHDARCPackOptions CurrentPackOptions => field ??= new();
@@ -311,12 +311,6 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             data[i] = Binary.RotByteL(data[i], 2);
         }
     }
-}
-
-internal partial class AdvHDARCUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
 }
 
 internal partial class AdvHDARCPackOptions : ArcOptions

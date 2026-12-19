@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
@@ -16,7 +15,7 @@ internal class BIN : ArcFormat, IPackConfigurable
     public override string Description => "Escude Archive";
     public override bool CanWrite => true;
 
-    private EscudeBINPackOptions CurrentPackOptions => field ??= new();
+    private StringVersionOptions CurrentPackOptions => field ??= new(["ACPXPK01", "ESC-ARC1", "ESC-ARC2"], "ACPXPK01");
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string MagicACPX = "ACPXPK01";
@@ -341,14 +340,4 @@ internal class BIN : ArcFormat, IPackConfigurable
             Writer.Dispose();
         }
     }
-}
-
-internal partial class EscudeBINPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<string> Versions { get; set; } =
-    ["ACPXPK01", "ESC-ARC1", "ESC-ARC2"];
-
-    [ObservableProperty]
-    public partial string Version { get; set; } = "ACPXPK01";
 }

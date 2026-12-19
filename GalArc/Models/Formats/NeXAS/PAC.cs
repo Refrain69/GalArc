@@ -17,7 +17,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "NeXAS Archive";
     public override bool CanWrite => true;
 
-    private NeXASPACUnpackOptions CurrentUnpackOptions => field ??= new();
+    private EncodingOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private NeXASPACPackOptions CurrentPackOptions => field ??= new();
@@ -308,15 +308,6 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
         ProgressManager.Progress();
     }
-}
-
-internal partial class NeXASPACUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
-
-    [ObservableProperty]
-    public partial Encoding Encoding { get; set; } = Encoding.UTF8;
 }
 
 internal partial class NeXASPACPackOptions : ArcOptions

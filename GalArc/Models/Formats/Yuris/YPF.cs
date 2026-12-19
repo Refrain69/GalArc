@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -15,7 +14,7 @@ internal class YPF : ArcFormat, IUnpackConfigurable
     public override string Name => "YPF";
     public override string Description => "Yuris Archive";
 
-    private YurisYPFUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class YpfEntry : PackedEntry
@@ -398,10 +397,4 @@ internal class YPF : ArcFormat, IUnpackConfigurable
         IsFirstGuessYst = true;
         scheme.Key = 0;
     }
-}
-
-internal partial class YurisYPFUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
@@ -16,10 +15,10 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "EntisGLS Archive";
     public override bool CanWrite => true;
 
-    private EntisGLSNOAUnpackOptions CurrentUnpackOptions => field ??= new();
+    private EncodingOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private EntisGLSNOAPackOptions CurrentPackOptions => field ??= new();
+    private EncodingOptions CurrentPackOptions => field ??= new();
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly byte[] Magic1 = Utility.HexStringToByteArray(
@@ -244,22 +243,4 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         fw.Position = 56; //write size
         bw.Write(size - 64);
     }
-}
-
-internal partial class EntisGLSNOAUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
-
-    [ObservableProperty]
-    public partial Encoding Encoding { get; set; } = Encoding.UTF8;
-}
-
-internal partial class EntisGLSNOAPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
-
-    [ObservableProperty]
-    public partial Encoding Encoding { get; set; } = Encoding.UTF8;
 }

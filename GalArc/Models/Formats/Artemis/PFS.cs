@@ -19,7 +19,7 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Artemis Archive";
     public override bool CanWrite => true;
 
-    private ArtemisPFSUnpackOptions CurrentUnpackOptions => field ??= new();
+    private EncodingOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private ArtemisPFSPackOptions CurrentPackOptions => field ??= new();
@@ -322,15 +322,6 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 return;
         }
     }
-}
-
-internal partial class ArtemisPFSUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<Encoding> Encodings { get; set; } = ArcEncoding.SupportedEncodings;
-
-    [ObservableProperty]
-    public partial Encoding Encoding { get; set; } = Encoding.UTF8;
 }
 
 internal partial class ArtemisPFSPackOptions : ArcOptions

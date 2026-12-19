@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -16,7 +15,7 @@ internal class PAK : ArcFormat, IUnpackConfigurable
     public override string Name => "PAK";
     public override string Description => "GsPack/GsWin Archive";
 
-    private GsPackPAKUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     protected static readonly Dictionary<string, string> NameExtensionPairs = new()
@@ -206,10 +205,4 @@ internal class PAK : ArcFormat, IUnpackConfigurable
             return data;
         }
     }
-}
-
-internal partial class GsPackPAKUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
 }

@@ -18,7 +18,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Softpal/Amusecraft Archive";
     public override bool CanWrite => true;
 
-    private SoftpalPACUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private SoftpalPACPackOptions CurrentPackOptions => field ??= new();
@@ -316,12 +316,6 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
         return countDict;
     }
-}
-
-internal partial class SoftpalPACUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
 }
 
 internal partial class SoftpalPACPackOptions : ArcOptions

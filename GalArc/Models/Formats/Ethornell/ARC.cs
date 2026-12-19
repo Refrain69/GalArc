@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
@@ -15,7 +14,7 @@ internal class ARC : ArcFormat, IPackConfigurable
     public override string Description => "Ethornell/BGI Archive";
     public override bool CanWrite => true;
 
-    private EthornellARCPackOptions CurrentPackOptions => field ??= new();
+    private IntVersionOptions CurrentPackOptions => field ??= new([1, 2], 2);
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "PackFile    ";
@@ -95,13 +94,4 @@ internal class ARC : ArcFormat, IPackConfigurable
                 return data;
         }
     }
-}
-
-internal partial class EthornellARCPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2];
-
-    [ObservableProperty]
-    public partial int Version { get; set; } = 2;
 }

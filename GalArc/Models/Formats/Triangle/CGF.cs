@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
@@ -14,7 +13,7 @@ internal class CGF : ArcFormat, IPackConfigurable
     public override string Description => "Triangle CGF Archive";
     public override bool CanWrite => true;
 
-    private TriangleCGFPackOptions CurrentPackOptions => field ??= new();
+    private IntVersionOptions CurrentPackOptions => field ??= new([1], 1);
     public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
@@ -111,13 +110,4 @@ internal class CGF : ArcFormat, IPackConfigurable
             ProgressManager.Progress();
         }
     }
-}
-
-internal partial class TriangleCGFPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial int Version { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1];
 }

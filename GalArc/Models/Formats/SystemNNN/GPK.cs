@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -17,7 +16,7 @@ internal class GPK : ArcFormat, IPackConfigurable
     public override string Description => "SystemNNN GPK Archive";
     public override bool CanWrite => true;
 
-    private SystemNNNGPKPackOptions CurrentPackOptions => field ??= new();
+    private IntVersionOptions CurrentPackOptions => field ??= new([1, 2], 2);
     public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
@@ -162,13 +161,4 @@ internal class GPK : ArcFormat, IPackConfigurable
             writer1.Write(Encoding.ASCII.GetBytes("over2G!\0"));
         }
     }
-}
-
-internal partial class SystemNNNGPKPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial int Version { get; set; } = 2;
-
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1, 2];
 }

@@ -18,7 +18,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "PJADV DAT Archive";
     public override bool CanWrite => true;
 
-    private PJADVDATUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private PJADVDATPackOptions CurrentPackOptions => field ??= new();
@@ -149,12 +149,6 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
             key += 0x5C;
         }
     }
-}
-
-internal partial class PJADVDATUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
 }
 
 internal partial class PJADVDATPackOptions : ArcOptions

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
@@ -16,7 +15,7 @@ internal class CPZ : ArcFormat, IPackConfigurable
 
     private const string Magic = "CPZ";
 
-    private CmvsCPZPackOptions CurrentPackOptions => field ??= new();
+    private IntVersionOptions CurrentPackOptions => field ??= new([1], 1);
     public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string input, string output)
@@ -86,13 +85,4 @@ internal class CPZ : ArcFormat, IPackConfigurable
             ProgressManager.Progress();
         }
     }
-}
-
-internal partial class CmvsCPZPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial int Version { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial IReadOnlyList<int> Versions { get; set; } = [1];
 }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.I18n;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
@@ -16,10 +15,10 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "InnocentGrey/Noesis Archive";
     public override bool CanWrite => true;
 
-    protected InnocentGreyIGAUnpackOptions CurrentUnpackOptions => field ??= new();
+    protected ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public virtual ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    protected InnocentGreyIGAPackOptions CurrentPackOptions => field ??= new();
+    protected ScriptEncryptOptions CurrentPackOptions => field ??= new();
     public virtual ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "IGA0";
@@ -221,16 +220,4 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
             return [.. rst];
         }
     }
-}
-
-internal partial class InnocentGreyIGAUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
-}
-
-internal partial class InnocentGreyIGAPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool EncryptScripts { get; set; } = true;
 }

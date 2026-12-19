@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
@@ -14,7 +13,7 @@ internal class PAK : ArcFormat, IPackConfigurable
     public override string Description => "NekoSDK PAK Archive";
     public override bool CanWrite => true;
 
-    private NekoSDKPAKPackOptions CurrentPackOptions => field ??= new();
+    private StringVersionOptions CurrentPackOptions => field ??= new(["4A"], "4A");
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly string Magic = "NEKOPACK";
@@ -130,13 +129,4 @@ internal class PAK : ArcFormat, IPackConfigurable
         fw.Position = 0;
         stream.WriteTo(fw);
     }
-}
-
-internal partial class NekoSDKPAKPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial string Version { get; set; } = "4A";
-
-    [ObservableProperty]
-    public partial IReadOnlyList<string> Versions { get; set; } = ["4A"];
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
 using GalArc.Infrastructure.Logging;
 using GalArc.Infrastructure.Progress;
 using GalArc.Models.Formats.Commons;
@@ -17,7 +16,7 @@ internal class BSA : ArcFormat, IPackConfigurable
     public override string Description => "BiShop Archive";
     public override bool CanWrite => true;
 
-    private BiShopBSAPackOptions CurrentPackOptions => field ??= new();
+    private StringVersionOptions CurrentPackOptions => field ??= new(["1", "2"], "2");
     public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly byte[] Magic = Utility.HexStringToByteArray("4253417263000000");
@@ -260,13 +259,4 @@ internal class BSA : ArcFormat, IPackConfigurable
             fileCount++;
         }
     }
-}
-
-internal partial class BiShopBSAPackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial IReadOnlyList<string> Versions { get; set; } = ["1", "2"];
-
-    [ObservableProperty]
-    public partial string Version { get; set; } = "2";
 }

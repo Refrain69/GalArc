@@ -17,7 +17,7 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Majiro Archive";
     public override bool CanWrite => true;
 
-    private MajiroARCUnpackOptions CurrentUnpackOptions => field ??= new();
+    private ScriptDecryptOptions CurrentUnpackOptions => field ??= new();
     public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private MajiroARCPackOptions CurrentPackOptions => field ??= new();
@@ -1283,12 +1283,6 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
     [GeneratedRegex(MagicPattern)]
     private static partial Regex MajiroMagicRegex();
-}
-
-internal partial class MajiroARCUnpackOptions : ArcOptions
-{
-    [ObservableProperty]
-    public partial bool DecryptScripts { get; set; } = true;
 }
 
 internal partial class MajiroARCPackOptions : ArcOptions
