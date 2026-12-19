@@ -78,7 +78,9 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
             byte[] buffer = new byte[entry.Size];
             br.Read(buffer, 0, (int)entry.Size);
             int key =
-                CurrentUnpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
+                CurrentUnpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s"
+                    ? 0xFF
+                    : 0;
             if (key != 0)
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
@@ -145,7 +147,9 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             byte[] buffer = File.ReadAllBytes(Path.Combine(folderPath, entry.Name));
             int key =
-                CurrentPackOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
+                CurrentPackOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".s"
+                    ? 0xFF
+                    : 0;
             if (key != 0)
             {
                 Logger.Debug(MsgStrings.Encrypting, entry.Name);

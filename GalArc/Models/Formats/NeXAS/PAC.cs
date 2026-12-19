@@ -139,7 +139,9 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         for (int i = 0; i < FileCount; i++)
         {
             PackedEntry entry = new();
-            entry.Name = CurrentUnpackOptions.Encoding.GetString(Reader.ReadBytes(64)).TrimEnd('\0');
+            entry.Name = CurrentUnpackOptions
+                .Encoding.GetString(Reader.ReadBytes(64))
+                .TrimEnd('\0');
             entry.Path = Path.Combine(FolderPath, entry.Name);
             entry.Offset = Reader.ReadUInt32();
             entry.UnpackedSize = Reader.ReadUInt32();
@@ -168,7 +170,9 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         for (int i = 0; i < FileCount; i++)
         {
             PackedEntry entry = new();
-            entry.Name = CurrentUnpackOptions.Encoding.GetString(ReaderIndex.ReadBytes(64)).TrimEnd('\0');
+            entry.Name = CurrentUnpackOptions
+                .Encoding.GetString(ReaderIndex.ReadBytes(64))
+                .TrimEnd('\0');
             entry.Path = Path.Combine(FolderPath, entry.Name);
             entry.Offset = ReaderIndex.ReadUInt32();
             entry.UnpackedSize = ReaderIndex.ReadUInt32();

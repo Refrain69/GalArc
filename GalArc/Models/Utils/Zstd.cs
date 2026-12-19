@@ -19,7 +19,9 @@ internal static class Zstd
     public static byte[] Compress(byte[] data)
     {
         using MemoryStream output = new();
-        using (ZstandardStream enc = new(output, new ZstandardCompressionOptions(), leaveOpen: true))
+        using (
+            ZstandardStream enc = new(output, new ZstandardCompressionOptions(), leaveOpen: true)
+        )
         {
             enc.Write(data);
         }

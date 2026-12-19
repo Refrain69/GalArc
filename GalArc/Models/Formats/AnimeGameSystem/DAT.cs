@@ -32,7 +32,10 @@ internal class DAT : ArcFormat, IUnpackConfigurable
             && CurrentUnpackOptions.Scheme.EncryptedArchives.Any(s =>
                 StringComparer.OrdinalIgnoreCase.Equals(s, Path.GetFileName(filePath))
             )
-            && CurrentUnpackOptions.SelectedFileMap.TryGetValue(Path.GetFileName(filePath), out key);
+            && CurrentUnpackOptions.SelectedFileMap.TryGetValue(
+                Path.GetFileName(filePath),
+                out key
+            );
         using FileStream fs = File.OpenRead(filePath);
         using BinaryReader br = new(fs);
         fs.Position = 4;

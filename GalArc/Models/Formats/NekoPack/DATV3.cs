@@ -173,7 +173,12 @@ internal class DATV3 : ArcFormat, IPackConfigurable
 
     public override void Pack(string input, string output)
     {
-        uint seed = uint.TryParse(CurrentPackOptions.SeedString, NumberStyles.HexNumber, null, out uint s)
+        uint seed = uint.TryParse(
+            CurrentPackOptions.SeedString,
+            NumberStyles.HexNumber,
+            null,
+            out uint s
+        )
             ? s
             : 0;
         using FileStream fw = File.Create(output);

@@ -76,7 +76,10 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 index.Path = Path.Combine(folderPath, index.Name);
                 fs.Seek(index.Offset, SeekOrigin.Begin);
                 byte[] buffer = br.ReadBytes((int)index.Size);
-                if (CurrentUnpackOptions.DecryptScripts && IsScriptFile(Path.GetExtension(index.Path), 1))
+                if (
+                    CurrentUnpackOptions.DecryptScripts
+                    && IsScriptFile(Path.GetExtension(index.Path), 1)
+                )
                 {
                     Logger.Debug(MsgStrings.Decrypting, index.Name);
                     DecryptScript(buffer);
@@ -183,7 +186,10 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (Entry entry in l)
         {
             byte[] buffer = br1.ReadBytes((int)entry.Size);
-            if (CurrentUnpackOptions.DecryptScripts && IsScriptFile(Path.GetExtension(entry.Path), 2))
+            if (
+                CurrentUnpackOptions.DecryptScripts
+                && IsScriptFile(Path.GetExtension(entry.Path), 2)
+            )
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
                 DecryptScript(buffer);
