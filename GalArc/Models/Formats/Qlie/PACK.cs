@@ -429,8 +429,7 @@ internal partial class QliePACKPackOptions : ArcOptions
     [ObservableProperty]
     public partial string Version { get; set; } = "3.1";
 
-    [ObservableProperty]
-    public partial IReadOnlyList<string> Versions { get; set; } =
+    public IReadOnlyList<string> Versions { get; } =
     [ /*"1.0", "2.0", "3.0", */
         "3.1",
     ];
@@ -438,6 +437,5 @@ internal partial class QliePACKPackOptions : ArcOptions
     [ObservableProperty]
     public partial string HashVersion { get; set; } = "1.4";
 
-    [ObservableProperty]
-    public partial IReadOnlyList<string> HashVersions { get; set; } = ["1.2", "1.3", "1.4"];
+    public IReadOnlyList<string> HashVersions { get; } = ["1.2", "1.3", "1.4"];
 }
