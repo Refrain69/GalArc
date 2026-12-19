@@ -74,7 +74,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable
         {
             using FileStream fs = File.OpenRead(filePath);
             using BinaryReader br = new(fs);
-            Logger.Info($"{MsgStrings.IndexOffset}: 00000000");
+            Logger.Info(MsgStrings.IndexOffset, "00000000");
             UnpackScnPac(br, folderPath);
         }
         else if (Regex.IsMatch(name, VoicePacName, RegexOptions.IgnoreCase))
@@ -183,7 +183,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable
                 Groups[i].Entries[Groups[i].FileCount - 1].Offset
                 + Groups[i].Entries[Groups[i].FileCount - 1].Size;
         }
-        Logger.Info($"{MsgStrings.IndexOffset}: {indexOffset:X8}");
+        Logger.Info(MsgStrings.IndexOffset, $"{indexOffset:X8}");
         ProgressManager.SetMax(fileCount);
         return true;
     }

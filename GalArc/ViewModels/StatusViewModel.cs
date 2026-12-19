@@ -197,11 +197,10 @@ internal partial class StatusViewModel : ViewModelBase, IDisposable
 
         #region Execute Main Operation
         Logger.Info(
-            MsgStrings.StartingOperation,
             SettingsManager.Settings.Operation switch
             {
-                OperationType.Unpack => MsgStrings.OperationUnpack,
-                OperationType.Pack => MsgStrings.OperationPack,
+                OperationType.Unpack => MsgStrings.StartingUnpack,
+                OperationType.Pack => MsgStrings.StartingPack,
                 _ => throw new InvalidOperationException("Unknown operation type."),
             }
         );
