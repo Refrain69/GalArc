@@ -14,11 +14,7 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
 
-  <Target
-    Name="RemovePublishPdbs"
-    AfterTargets="Publish"
-    Condition="'$(Configuration)'=='Release'"
-  >
+  <Target Name="RemovePublishPdbs" AfterTargets="Publish" Condition="'$(Configuration)'=='Release'">
     <ItemGroup>
       <_PublishPdbs Include="$(PublishDir)**/*.pdb" />
     </ItemGroup>
