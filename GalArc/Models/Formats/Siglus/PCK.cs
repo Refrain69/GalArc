@@ -158,7 +158,12 @@ internal class PCK : ArcFormat, IUnpackConfigurable
         SiglusPCKUnpackOptions options
     )
     {
-        foreach (var scheme in options.Scheme?.KnownSchemes)
+        if (options.Scheme?.KnownSchemes is null)
+        {
+            Logger.Info(MsgStrings.KeyNotFound);
+            return null;
+        }
+        foreach (var scheme in options.Scheme.KnownSchemes)
         {
             byte[] key = scheme.Value;
             if (key.Length != 16)
