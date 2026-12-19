@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
+using System.IO.Compression;
 using System.Text;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,7 +10,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using ICSharpCode.SharpZipLib.Zip;
 
 namespace GalArc.Models.Formats.Lightvn;
 
@@ -24,24 +23,18 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
 
     public override void Unpack(string input, string output)
     {
-        using ZipFile zip = new(input, StringCodec.FromEncoding(_unpackOptions.Encoding));
-        List<ZipEntry> entries = [.. zip.Cast<ZipEntry>().Where(e => !e.IsDirectory)];
-        if (entries.Any(e => e.IsCrypted))
-        {
-            throw new InvalidArchiveException(
-                "The archive is encrypted, but LightVN VNDAT format does not support decryption."
-            );
-        }
-        ProgressManager.SetMax(entries.Count);
-        foreach (ZipEntry entry in entries)
-        {
-            using Stream dataStream = zip.GetInputStream(entry);
-            string path = Path.Combine(output, entry.Name);
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            using FileStream outputStream = File.Create(path);
-            dataStream.CopyTo(outputStream);
-        }
-        foreach (string file in Directory.GetFiles(output, "*", SearchOption.AllDirectories))
+        ZipFile.ExtractToDirectory(
+            input,
+            output,
+            new ZipExtractionOptions
+            {
+                EntryNameEncoding = _unpackOptions.Encoding,
+                OverwriteFiles = true,
+            }
+        );
+        string[] files = Directory.GetFiles(output, "*", SearchOption.AllDirectories);
+        ProgressManager.SetMax(files.Length);
+        foreach (string file in files)
         {
             using FileStream fs = File.Open(file, FileMode.Open, FileAccess.ReadWrite);
             Decrypt(fs, _unpackOptions.Key);

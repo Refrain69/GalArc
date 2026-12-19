@@ -13,7 +13,6 @@ using GalArc.Infrastructure.Progress;
 using GalArc.Models.Database.Commons;
 using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
-using ZstdSharp;
 
 namespace GalArc.Models.Formats.NitroPlus;
 
@@ -130,7 +129,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     switch (version)
                     {
                         case 3:
-                            using (DecompressionStream dstream = new(memoryStream))
+                            using (ZstandardStream dstream = new(memoryStream, CompressionMode.Decompress))
                                 dstream.CopyTo(fw);
                             break;
                         case 2:
@@ -248,7 +247,13 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     switch (_packOptions.MajorVersion)
                     {
                         case 3:
-                            using (CompressionStream cStream = new(tempCompressed))
+                            using (
+                                ZstandardStream cStream = new(
+                                    tempCompressed,
+                                    new ZstandardCompressionOptions(),
+                                    leaveOpen: true
+                                )
+                            )
                             {
                                 rawStream.CopyTo(cStream);
                             }
@@ -257,7 +262,8 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                             using (
                                 DeflateStream dStream = new(
                                     tempCompressed,
-                                    CompressionLevel.Optimal
+                                    CompressionLevel.Optimal,
+                                    leaveOpen: true
                                 )
                             )
                             {

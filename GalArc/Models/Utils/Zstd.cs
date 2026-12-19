@@ -1,5 +1,5 @@
 using System.IO;
-using ZstdSharp;
+using System.IO.Compression;
 
 namespace GalArc.Models.Utils;
 
@@ -9,17 +9,20 @@ internal static class Zstd
     {
         using MemoryStream input = new(data);
         using MemoryStream output = new();
-        using DecompressionStream dec = new(input);
-        dec.CopyTo(output);
+        using (ZstandardStream dec = new(input, CompressionMode.Decompress))
+        {
+            dec.CopyTo(output);
+        }
         return output.ToArray();
     }
 
     public static byte[] Compress(byte[] data)
     {
-        using MemoryStream input = new(data);
         using MemoryStream output = new();
-        using CompressionStream compressionStream = new(output);
-        input.CopyTo(compressionStream);
+        using (ZstandardStream enc = new(output, new ZstandardCompressionOptions(), leaveOpen: true))
+        {
+            enc.Write(data);
+        }
         return output.ToArray();
     }
 }
