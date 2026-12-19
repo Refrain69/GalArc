@@ -17,7 +17,9 @@ internal partial class AboutViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial string AssemblyVersion { get; set; } =
-        CurrentAssembly.GetName().Version?.ToString();
+        CurrentAssembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion;
 
     [ObservableProperty]
     public partial string Copyright { get; set; } =

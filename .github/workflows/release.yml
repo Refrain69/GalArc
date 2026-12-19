@@ -30,6 +30,17 @@ jobs:
           cache: true
           cache-dependency-path: '**/*.csproj'
 
+      - name: Verify tag matches project version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $tagVersion = '${{ github.ref_name }}'.TrimStart('v')
+          $projectVersion = (dotnet msbuild src/GalArc/GalArc.csproj -getProperty:VersionPrefix).Trim()
+          if ($tagVersion -ne $projectVersion) {
+            Write-Error "Tag version '$tagVersion' does not match VersionPrefix '$projectVersion' in Directory.Build.props."
+            exit 1
+          }
+
       - run: dotnet publish src/GalArc/GalArc.csproj -c Release -r ${{ matrix.runtime }} -p:ContinuousIntegrationBuild=true
 
       - shell: pwsh

@@ -4,7 +4,7 @@
     <Nullable>disable</Nullable>
     <NeutralLanguage>en-US</NeutralLanguage>
     <Authors>Refrain69</Authors>
-    <Version>2.0.6</Version>
+    <VersionPrefix>2.0.6</VersionPrefix>
     <Copyright>Copyright © 2025-2026 Refrain69</Copyright>
   </PropertyGroup>
 </Project>

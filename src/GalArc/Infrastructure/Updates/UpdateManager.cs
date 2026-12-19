@@ -20,6 +20,36 @@ internal static class UpdateManager
         return CurrentAssembly.GetName().Version;
     }
 
+    public static string GetInformationalVersion()
+    {
+        return CurrentAssembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion;
+    }
+
+    public static string GetCurrentVersionDisplay()
+    {
+        string infoVersion = GetInformationalVersion();
+        if (string.IsNullOrEmpty(infoVersion))
+        {
+            return GetCurrentVersion().ToString(3);
+        }
+        int plusIndex = infoVersion.IndexOf('+');
+        return plusIndex >= 0 ? infoVersion[..plusIndex] : infoVersion;
+    }
+
+    public static bool IsPrerelease()
+    {
+        string infoVersion = GetInformationalVersion();
+        if (string.IsNullOrEmpty(infoVersion))
+        {
+            return false;
+        }
+        int plusIndex = infoVersion.IndexOf('+');
+        string semVerCore = plusIndex >= 0 ? infoVersion[..plusIndex] : infoVersion;
+        return semVerCore.Contains('-');
+    }
+
     public static async Task SaveUpdateResponse()
     {
         if (

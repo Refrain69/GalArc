@@ -40,7 +40,7 @@ internal partial class UpdateViewModel : ViewModelBase
     private void ParseUpdateResponse()
     {
         Version currentVersion = UpdateManager.GetCurrentVersion();
-        CurrentVersion = currentVersion.ToString(3);
+        CurrentVersion = UpdateManager.GetCurrentVersionDisplay();
         if (!SettingsManager.Settings.UpdateSuccess)
         {
             StatusMessage = string.Format(
@@ -64,7 +64,11 @@ internal partial class UpdateViewModel : ViewModelBase
             Changelog = root.TryGetProperty("body", out JsonElement bodyElement)
                 ? bodyElement.GetString()
                 : throw new JsonException(string.Format(MsgStrings.JsonKeyNotFound, "body"));
-            NewerVersionExist = latestVersion > currentVersion;
+            Version normalizedCurrent = NormalizeVersion(currentVersion);
+            Version normalizedLatest = NormalizeVersion(latestVersion);
+            NewerVersionExist =
+                normalizedLatest > normalizedCurrent
+                || (normalizedLatest == normalizedCurrent && UpdateManager.IsPrerelease());
             StatusMessage = NewerVersionExist
                 ? GuiStrings.UpdateAvailable
                 : GuiStrings.NoUpdatesAvailable;
@@ -75,6 +79,14 @@ internal partial class UpdateViewModel : ViewModelBase
             Logger.Error(MsgStrings.ErrorCheckingUpdates, ex.Message);
         }
     }
+
+    private static Version NormalizeVersion(Version version) =>
+        new(
+            version.Major,
+            version.Minor,
+            Math.Max(version.Build, 0),
+            Math.Max(version.Revision, 0)
+        );
 
     [RelayCommand]
     private static async Task OpenUpdateUrlAsync()
