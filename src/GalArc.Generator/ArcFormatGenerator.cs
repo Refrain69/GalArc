@@ -44,24 +44,19 @@ internal sealed class ArcFormatGenerator : IIncrementalGenerator
 
         IncrementalValueProvider<ImmutableArray<INamedTypeSymbol>> collected = found.Collect();
 
-        context.RegisterSourceOutput(
-            collected,
-            (spc, source) =>
-            {
-                if (source.IsDefaultOrEmpty)
-                    return;
+        context.RegisterSourceOutput(collected, (spc, source) =>
+        {
+            if (source.IsDefaultOrEmpty)
+                return;
 
-                ImmutableArray<string> classNames =
-                [
-                    .. source.Select(s =>
-                        s.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
-                    ),
-                ];
+            ImmutableArray<string> classNames =
+            [
+                .. source.Select(s => s.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)),
+            ];
 
-                string sourceCode = GenerateSource(classNames);
-                spc.AddSource("ArcFormatProvider.g.cs", sourceCode);
-            }
-        );
+            string sourceCode = GenerateSource(classNames);
+            spc.AddSource("ArcFormatProvider.g.cs", sourceCode);
+        });
     }
 
     private static string GenerateSource(ImmutableArray<string> classNames)

@@ -45,13 +45,10 @@ internal static class DatabaseManager
         }
         Lazy<SchemeLoadResult<T>> lazy =
             (Lazy<SchemeLoadResult<T>>)
-                _schemeCache.GetOrAdd(
-                    typeof(T),
-                    static _ => new Lazy<SchemeLoadResult<T>>(
-                        LoadSchemeEntry<T>,
-                        LazyThreadSafetyMode.ExecutionAndPublication
-                    )
-                );
+                _schemeCache.GetOrAdd(typeof(T), static _ => new Lazy<SchemeLoadResult<T>>(
+                    LoadSchemeEntry<T>,
+                    LazyThreadSafetyMode.ExecutionAndPublication
+                ));
         return lazy.Value;
     }
 
@@ -64,13 +61,9 @@ internal static class DatabaseManager
         {
             return [];
         }
-        Lazy<IReadOnlyList<string>> lazy = _listCache.GetOrAdd(
-            name,
-            static listName => new Lazy<IReadOnlyList<string>>(
-                () => LoadListCore(listName),
-                LazyThreadSafetyMode.ExecutionAndPublication
-            )
-        );
+        Lazy<IReadOnlyList<string>> lazy = _listCache.GetOrAdd(name, static listName => new Lazy<
+            IReadOnlyList<string>
+        >(() => LoadListCore(listName), LazyThreadSafetyMode.ExecutionAndPublication));
         return lazy.Value;
     }
 

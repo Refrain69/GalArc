@@ -242,8 +242,8 @@ internal sealed class HuffmanCompression : IDisposable
             freqs[b]++;
         }
         // Build the Huffman tree
-        HuffmanNode root =
-            BuildTree(freqs) ?? throw new InvalidDataException("No data to compress.");
+        HuffmanNode root = BuildTree(freqs)
+            ?? throw new InvalidDataException("No data to compress.");
         // Generate codes for each byte
         Dictionary<byte, bool[]> codeTable = [];
         GenerateCodes(root, codeTable);

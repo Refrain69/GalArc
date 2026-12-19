@@ -46,66 +46,59 @@ internal sealed class ViewLocatorGenerator : IIncrementalGenerator
         IncrementalValueProvider<ImmutableArray<INamedTypeSymbol>> collected =
             classDeclarations.Collect();
 
-        context.RegisterSourceOutput(
-            collected,
-            (spc, source) =>
+        context.RegisterSourceOutput(collected, (spc, source) =>
+        {
+            if (source.IsDefaultOrEmpty)
+                return;
+
+            HashSet<INamedTypeSymbol> seen = new(SymbolEqualityComparer.Default);
+            List<ViewMapping> mappings = [];
+
+            foreach (INamedTypeSymbol classSymbol in source)
             {
-                if (source.IsDefaultOrEmpty)
-                    return;
+                if (!seen.Add(classSymbol))
+                    continue;
 
-                HashSet<INamedTypeSymbol> seen = new(SymbolEqualityComparer.Default);
-                List<ViewMapping> mappings = [];
+                if (classSymbol.IsGenericType)
+                    continue;
 
-                foreach (INamedTypeSymbol classSymbol in source)
+                if (!TryClassify(classSymbol, out bool isSettingOption, out int depth))
+                    continue;
+
+                string explicitView = GetOptionViewTypeName(classSymbol);
+                if (explicitView is not null)
                 {
-                    if (!seen.Add(classSymbol))
-                        continue;
-
-                    if (classSymbol.IsGenericType)
-                        continue;
-
-                    if (!TryClassify(classSymbol, out bool isSettingOption, out int depth))
-                        continue;
-
-                    string explicitView = GetOptionViewTypeName(classSymbol);
-                    if (explicitView is not null)
-                    {
-                        mappings.Add(
-                            new ViewMapping(
-                                classSymbol.ToDisplayString(
-                                    SymbolDisplayFormat.FullyQualifiedFormat
-                                ),
-                                explicitView,
-                                isSettingOption,
-                                depth
-                            )
-                        );
-                        continue;
-                    }
-
-                    if (classSymbol.IsAbstract || HasAncestorWithOptionView(classSymbol))
-                        continue;
-
-                    string derivedView = DeriveViewTypeName(classSymbol, isSettingOption);
-                    if (derivedView is not null)
-                    {
-                        mappings.Add(
-                            new ViewMapping(
-                                classSymbol.ToDisplayString(
-                                    SymbolDisplayFormat.FullyQualifiedFormat
-                                ),
-                                derivedView,
-                                isSettingOption,
-                                depth
-                            )
-                        );
-                    }
+                    mappings.Add(
+                        new ViewMapping(
+                            classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                            explicitView,
+                            isSettingOption,
+                            depth
+                        )
+                    );
+                    continue;
                 }
 
-                string sourceCode = GenerateSource(mappings);
-                spc.AddSource("ViewLocator.g.cs", sourceCode);
+                if (classSymbol.IsAbstract || HasAncestorWithOptionView(classSymbol))
+                    continue;
+
+                string derivedView = DeriveViewTypeName(classSymbol, isSettingOption);
+                if (derivedView is not null)
+                {
+                    mappings.Add(
+                        new ViewMapping(
+                            classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                            derivedView,
+                            isSettingOption,
+                            depth
+                        )
+                    );
+                }
             }
-        );
+
+            string sourceCode = GenerateSource(mappings);
+            spc.AddSource("ViewLocator.g.cs", sourceCode);
+        });
     }
 
     private static bool TryClassify(

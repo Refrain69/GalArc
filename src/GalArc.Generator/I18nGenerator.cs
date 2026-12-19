@@ -83,38 +83,35 @@ internal sealed class I18nGenerator : IIncrementalGenerator
             )
             .Collect();
 
-        context.RegisterSourceOutput(
-            jsonFiles,
-            static (spc, files) =>
+        context.RegisterSourceOutput(jsonFiles, static (spc, files) =>
+        {
+            if (files.IsDefaultOrEmpty)
+                return;
+
+            List<ResourceFile> parsedFiles = [];
+            foreach (AdditionalText file in files)
             {
-                if (files.IsDefaultOrEmpty)
-                    return;
+                SourceText text = file.GetText(spc.CancellationToken);
+                if (text is null)
+                    continue;
 
-                List<ResourceFile> parsedFiles = [];
-                foreach (AdditionalText file in files)
-                {
-                    SourceText text = file.GetText(spc.CancellationToken);
-                    if (text is null)
-                        continue;
-
-                    string fileName = Path.GetFileName(file.Path);
-                    string stem = Path.GetFileNameWithoutExtension(fileName);
-                    int dot = stem.IndexOf('.');
-                    string group = dot < 0 ? stem : stem.Substring(0, dot);
-                    string culture = dot < 0 ? string.Empty : stem.Substring(dot + 1);
-                    parsedFiles.Add(new ResourceFile(fileName, group, culture, text.ToString()));
-                }
-
-                foreach (
-                    IGrouping<string, ResourceFile> group in parsedFiles
-                        .GroupBy(f => f.Group, StringComparer.Ordinal)
-                        .OrderBy(g => g.Key, StringComparer.Ordinal)
-                )
-                {
-                    ProcessGroup(spc, group.Key, [.. group]);
-                }
+                string fileName = Path.GetFileName(file.Path);
+                string stem = Path.GetFileNameWithoutExtension(fileName);
+                int dot = stem.IndexOf('.');
+                string group = dot < 0 ? stem : stem.Substring(0, dot);
+                string culture = dot < 0 ? string.Empty : stem.Substring(dot + 1);
+                parsedFiles.Add(new ResourceFile(fileName, group, culture, text.ToString()));
             }
-        );
+
+            foreach (
+                IGrouping<string, ResourceFile> group in parsedFiles
+                    .GroupBy(f => f.Group, StringComparer.Ordinal)
+                    .OrderBy(g => g.Key, StringComparer.Ordinal)
+            )
+            {
+                ProcessGroup(spc, group.Key, [.. group]);
+            }
+        });
     }
 
     private static void ProcessGroup(
