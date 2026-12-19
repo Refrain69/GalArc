@@ -56,7 +56,10 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             0x334b504e => 3,
             0x324b504e => 2,
-            _ => throw new InvalidVersionException(InvalidVersionType.NotSupported, magic),
+            _ => throw new InvalidVersionException(
+                InvalidVersionType.NotSupported,
+                $"0x{magic:X8}"
+            ),
         };
         int minor_version = br.ReadInt32();
         Logger.Info(MsgStrings.MajorVersion, version);
