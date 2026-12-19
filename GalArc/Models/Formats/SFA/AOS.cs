@@ -17,11 +17,11 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "SFA AOS Archive";
     public override bool CanWrite => true;
 
-    private SFAAOSUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new SFAAOSUnpackOptions();
+    private SFAAOSUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private SFAAOSPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new SFAAOSPackOptions();
+    private SFAAOSPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
     {
@@ -52,7 +52,7 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             if (Path.GetExtension(path) == ".cmp")
                 path = Path.ChangeExtension(path, ".abm");
             if (
-                _unpackOptions.DecryptScripts
+                CurrentUnpackOptions.DecryptScripts
                 && string.Equals(
                     Path.GetExtension(entry.Name),
                     ".scr",
@@ -98,7 +98,7 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             entry.Name = file.Name;
             entry.Offset = (uint)(fw.Position - dataOffset);
             if (
-                _packOptions.EncryptScripts
+                CurrentPackOptions.EncryptScripts
                 && string.Equals(file.Extension, ".scr", StringComparison.OrdinalIgnoreCase)
             )
             {

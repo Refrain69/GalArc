@@ -20,8 +20,8 @@ internal class DATV3 : ArcFormat, IPackConfigurable
     public override string Description => "NEKOPACK Archive v3";
     public override bool CanWrite => true;
 
-    private NekoPackDATV3PackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new NekoPackDATV3PackOptions();
+    private NekoPackDATV3PackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "NEKOPACK";
 
@@ -173,7 +173,7 @@ internal class DATV3 : ArcFormat, IPackConfigurable
 
     public override void Pack(string input, string output)
     {
-        uint seed = uint.TryParse(_packOptions.SeedString, NumberStyles.HexNumber, null, out uint s)
+        uint seed = uint.TryParse(CurrentPackOptions.SeedString, NumberStyles.HexNumber, null, out uint s)
             ? s
             : 0;
         using FileStream fw = File.Create(output);

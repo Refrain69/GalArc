@@ -22,11 +22,11 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "NitroPlus NPK Archive";
     public override bool CanWrite => true;
 
-    private NitroPlusNPKUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new NitroPlusNPKUnpackOptions();
+    private NitroPlusNPKUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private NitroPlusNPKPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new NitroPlusNPKPackOptions();
+    private NitroPlusNPKPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private static readonly string[] NoCompressionExts = ["png", "ogg", "jpg", "mpg"];
 
@@ -71,7 +71,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         using Aes aes = Aes.Create();
         aes.Mode = CipherMode.CBC;
         aes.Padding = PaddingMode.PKCS7;
-        aes.Key = _unpackOptions.SelectedKey;
+        aes.Key = CurrentUnpackOptions.SelectedKey;
         aes.IV = IV;
         using (SubStream encryptedTableStream = new(fs, fs.Position, entryTableSize))
         {
@@ -89,7 +89,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 NpkEntry entry = new();
                 entry.HasSeg = tableReader.ReadByte() == 0;
                 entry.NameLen = tableReader.ReadUInt16();
-                entry.Name = _unpackOptions.Encoding.GetString(
+                entry.Name = CurrentUnpackOptions.Encoding.GetString(
                     tableReader.ReadBytes(entry.NameLen)
                 );
                 entry.UnpackedSize = tableReader.ReadUInt32();
@@ -169,7 +169,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     {
         using FileStream fw = File.Create(filePath);
         using BinaryWriter bw = new(fw);
-        switch (_packOptions.MajorVersion)
+        switch (CurrentPackOptions.MajorVersion)
         {
             case 3:
                 bw.Write(0x334b504e);
@@ -180,10 +180,10 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             default:
                 throw new InvalidVersionException(
                     InvalidVersionType.NotSupported,
-                    _packOptions.MajorVersion
+                    CurrentPackOptions.MajorVersion
                 );
         }
-        bw.Write(_packOptions.MinorVersion);
+        bw.Write(CurrentPackOptions.MinorVersion);
         Random random = new();
         byte[] IV = new byte[16];
         random.NextBytes(IV);
@@ -196,7 +196,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         using Aes aes = Aes.Create();
         aes.Mode = CipherMode.CBC;
         aes.Padding = PaddingMode.PKCS7;
-        aes.Key = _packOptions.SelectedKey;
+        aes.Key = CurrentPackOptions.SelectedKey;
         aes.IV = IV;
         foreach (string file in files)
         {
@@ -210,7 +210,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 content.Position = 0;
             }
             entry.Name = Path.GetRelativePath(folderPath, file).Replace('\\', '/');
-            entry.NameLen = (ushort)_packOptions.Encoding.GetByteCount(entry.Name);
+            entry.NameLen = (ushort)CurrentPackOptions.Encoding.GetByteCount(entry.Name);
             entry.SegCount = 1;
             entry.HasSeg = false;
             entry.Segs = [new NpkSegInfo() { DecompressedSize = (uint)content.Length }];
@@ -250,7 +250,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 )
                 {
                     MemoryStream tempCompressed = new();
-                    switch (_packOptions.MajorVersion)
+                    switch (CurrentPackOptions.MajorVersion)
                     {
                         case 3:
                             using (
@@ -279,7 +279,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                         default:
                             throw new InvalidVersionException(
                                 InvalidVersionType.NotSupported,
-                                _packOptions.MajorVersion
+                                CurrentPackOptions.MajorVersion
                             );
                     }
                     if (tempCompressed.Length >= rawStream.Length)
@@ -318,7 +318,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             tableWriter.Write(entry.HasSeg ? (byte)0 : (byte)1);
             tableWriter.Write(entry.NameLen);
-            tableWriter.Write(_packOptions.Encoding.GetBytes(entry.Name));
+            tableWriter.Write(CurrentPackOptions.Encoding.GetBytes(entry.Name));
             tableWriter.Write(entry.UnpackedSize);
             tableWriter.Write(entry.SHA256);
             tableWriter.Write(entry.SegCount);

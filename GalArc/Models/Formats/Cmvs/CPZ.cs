@@ -16,8 +16,8 @@ internal class CPZ : ArcFormat, IPackConfigurable
 
     private const string Magic = "CPZ";
 
-    private CmvsCPZPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new CmvsCPZPackOptions();
+    private CmvsCPZPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string input, string output)
     {
@@ -56,9 +56,9 @@ internal class CPZ : ArcFormat, IPackConfigurable
     {
         using FileStream fw = File.Create(output);
         using BinaryWriter bw = new(fw);
-        CmvsEncryption enc = CmvsEncryption.Create(_packOptions.Version);
+        CmvsEncryption enc = CmvsEncryption.Create(CurrentPackOptions.Version);
         bw.Write(Encoding.ASCII.GetBytes(Magic));
-        bw.Write((byte)('0' + _packOptions.Version));
+        bw.Write((byte)('0' + CurrentPackOptions.Version));
         FileInfo[] files = new DirectoryInfo(input).GetFiles();
         int fileCount = files.Length;
         ProgressManager.SetMax(fileCount);

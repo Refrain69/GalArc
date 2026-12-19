@@ -18,20 +18,20 @@ internal class PKG : ArcFormat, IUnpackConfigurable
     public override string Name => "PKG";
     public override string Description => "Vinos Windows Player PKWARE Archive";
 
-    private VinosPKGUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new VinosPKGUnpackOptions();
+    private VinosPKGUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     public override void Unpack(string filePath, string folderPath)
     {
         string password = null;
-        _unpackOptions.SelectedKey?.TryGetValue(Path.GetFileName(filePath), out password);
+        CurrentUnpackOptions.SelectedKey?.TryGetValue(Path.GetFileName(filePath), out password);
         ProgressManager.SetMax(1);
         ZipFile.ExtractToDirectory(
             filePath,
             folderPath,
             new ZipExtractionOptions
             {
-                EntryNameEncoding = _unpackOptions.Encoding,
+                EntryNameEncoding = CurrentUnpackOptions.Encoding,
                 Password = password.AsMemory(),
                 OverwriteFiles = true,
             }

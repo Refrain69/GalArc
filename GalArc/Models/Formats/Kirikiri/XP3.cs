@@ -17,8 +17,8 @@ internal class XP3 : ArcFormat, IPackConfigurable
     public override string Description => "Kirikiri Archive";
     public override bool CanWrite => true;
 
-    private KirikiriXP3PackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new KirikiriXP3PackOptions();
+    private KirikiriXP3PackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly byte[] Magic = Utility.HexStringToByteArray("5850330d0a200a1a8b6701");
 
@@ -168,7 +168,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
         using FileStream xp3Stream = File.Create(filePath);
         using BinaryWriter bw = new(xp3Stream);
         bw.Write(Magic);
-        if (_packOptions.Version == 2)
+        if (CurrentPackOptions.Version == 2)
         {
             bw.Write((long)0x17);
             bw.Write(1);
@@ -191,7 +191,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
             long compressedSize = originalSize;
             byte[] fileData = File.ReadAllBytes(file.FullName);
             uint adler32 = Adler32.Compute(fileData);
-            if (_packOptions.CompressContents)
+            if (CurrentPackOptions.CompressContents)
             {
                 fileData = ZlibHelper.Compress(fileData);
                 bw.Write(fileData);
@@ -231,7 +231,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
 
         long indexOffset;
         long uncomLen = ms.Length;
-        if (_packOptions.CompressIndex)
+        if (CurrentPackOptions.CompressIndex)
         {
             bw.Write((byte)1);
             byte[] compressedIndex = ZlibHelper.Compress(ms.ToArray());
@@ -248,7 +248,7 @@ internal class XP3 : ArcFormat, IPackConfigurable
             bw.Write(ms.ToArray());
             indexOffset = xp3Stream.Length - 8 - 1 - uncomLen;
         }
-        xp3Stream.Position = _packOptions.Version == 1 ? Magic.Length : 32;
+        xp3Stream.Position = CurrentPackOptions.Version == 1 ? Magic.Length : 32;
         bw.Write(indexOffset);
     }
 }

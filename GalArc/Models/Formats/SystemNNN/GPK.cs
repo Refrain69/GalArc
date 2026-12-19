@@ -17,8 +17,8 @@ internal class GPK : ArcFormat, IPackConfigurable
     public override string Description => "SystemNNN GPK Archive";
     public override bool CanWrite => true;
 
-    private SystemNNNGPKPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new SystemNNNGPKPackOptions();
+    private SystemNNNGPKPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
     {
@@ -146,7 +146,7 @@ internal class GPK : ArcFormat, IPackConfigurable
             ProgressManager.Progress();
         }
 
-        if (_packOptions.Version != 1)
+        if (CurrentPackOptions.Version != 1)
         {
             while (fs1.Position % 16 != 0)
             {

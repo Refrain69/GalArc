@@ -17,11 +17,11 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Majiro Archive";
     public override bool CanWrite => true;
 
-    private MajiroARCUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new MajiroARCUnpackOptions();
+    private MajiroARCUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private MajiroARCPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new MajiroARCPackOptions();
+    private MajiroARCPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "MajiroArcV{0}.000\0";
     private const string MagicPattern = "^MajiroArcV(\\d)\\.000\\x00$";
@@ -97,7 +97,7 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 fs.Position = entries[i].Offset;
                 data = br.ReadBytes((int)entries[i].Size);
             }
-            if (_unpackOptions.DecryptScripts && Path.GetExtension(entries[i].Name) == ".mjo")
+            if (CurrentUnpackOptions.DecryptScripts && Path.GetExtension(entries[i].Name) == ".mjo")
             {
                 Logger.Debug(MsgStrings.Decrypting, entries[i].Name);
                 DecryptScript(data);
@@ -110,7 +110,7 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        int version = _packOptions.Version;
+        int version = CurrentPackOptions.Version;
         using FileStream fw = File.Create(filePath);
         using BinaryWriter bw = new(fw);
         DirectoryInfo d = new(folderPath);
@@ -155,7 +155,7 @@ internal partial class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (MajiroEntry entry in entries)
         {
             byte[] data = File.ReadAllBytes(entry.Path);
-            if (_packOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".mjo")
+            if (CurrentPackOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".mjo")
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
                 EncryptScript(data);

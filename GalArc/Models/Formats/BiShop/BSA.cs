@@ -17,8 +17,8 @@ internal class BSA : ArcFormat, IPackConfigurable
     public override string Description => "BiShop Archive";
     public override bool CanWrite => true;
 
-    private BiShopBSAPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new BiShopBSAPackOptions();
+    private BiShopBSAPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly byte[] Magic = Utility.HexStringToByteArray("4253417263000000");
 
@@ -139,7 +139,7 @@ internal class BSA : ArcFormat, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        switch (_packOptions.Version)
+        switch (CurrentPackOptions.Version)
         {
             case "1":
                 PackV1(folderPath, filePath);

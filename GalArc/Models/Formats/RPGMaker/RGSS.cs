@@ -17,8 +17,8 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
     public override string Description => "RPG Maker RGSS Archive";
     public override bool CanWrite => true;
 
-    private RPGMakerRGSSPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new RPGMakerRGSSPackOptions();
+    private RPGMakerRGSSPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
     {
@@ -51,7 +51,7 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        switch (_packOptions.Version)
+        switch (CurrentPackOptions.Version)
         {
             case 1:
                 PackV1(folderPath, filePath);
@@ -158,7 +158,7 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
         using BinaryWriter bw = new(fw);
         bw.Write(Encoding.ASCII.GetBytes("RGSSAD\0"));
         bw.Write((byte)3);
-        uint seed = Convert.ToUInt32(_packOptions.Seed, 16);
+        uint seed = Convert.ToUInt32(CurrentPackOptions.Seed, 16);
         bw.Write(seed);
         uint key = (9 * seed) + 3;
         string[] files = Directory.GetFiles(folderPath, "*", SearchOption.AllDirectories);

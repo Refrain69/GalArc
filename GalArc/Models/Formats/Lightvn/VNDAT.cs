@@ -18,8 +18,8 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
     public override string Name => "VNDAT";
     public override string Description => "LightVN VNDAT Archive";
 
-    private LightvnVNDATUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new LightvnVNDATUnpackOptions();
+    private LightvnVNDATUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     public override void Unpack(string input, string output)
     {
@@ -28,7 +28,7 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
             output,
             new ZipExtractionOptions
             {
-                EntryNameEncoding = _unpackOptions.Encoding,
+                EntryNameEncoding = CurrentUnpackOptions.Encoding,
                 OverwriteFiles = true,
             }
         );
@@ -37,7 +37,7 @@ internal class VNDAT : MCDAT, IUnpackConfigurable
         foreach (string file in files)
         {
             using FileStream fs = File.Open(file, FileMode.Open, FileAccess.ReadWrite);
-            Decrypt(fs, _unpackOptions.Key);
+            Decrypt(fs, CurrentUnpackOptions.Key);
             ProgressManager.Progress();
         }
     }

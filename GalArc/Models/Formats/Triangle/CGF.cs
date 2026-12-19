@@ -14,8 +14,8 @@ internal class CGF : ArcFormat, IPackConfigurable
     public override string Description => "Triangle CGF Archive";
     public override bool CanWrite => true;
 
-    private TriangleCGFPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new TriangleCGFPackOptions();
+    private TriangleCGFPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     public override void Unpack(string filePath, string folderPath)
     {
@@ -46,7 +46,7 @@ internal class CGF : ArcFormat, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        switch (_packOptions.Version)
+        switch (CurrentPackOptions.Version)
         {
             case 1:
                 PackV1(folderPath, filePath);

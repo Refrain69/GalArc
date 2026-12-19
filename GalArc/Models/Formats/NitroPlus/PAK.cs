@@ -13,8 +13,8 @@ internal class PAK : ArcFormat, IPackConfigurable
     public override string Description => "Nitro+ PAK Archive";
     public override bool CanWrite => true;
 
-    private NitroPlusPAKPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new NitroPlusPAKPackOptions();
+    private NitroPlusPAKPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private class NitroPakEntry : PackedEntry
     {
@@ -113,11 +113,11 @@ internal class PAK : ArcFormat, IPackConfigurable
             bw.Write(comIndex.Length);
 
             if (
-                !string.IsNullOrEmpty(_packOptions.OriginalFilePath)
-                && File.Exists(_packOptions.OriginalFilePath)
+                !string.IsNullOrEmpty(CurrentPackOptions.OriginalFilePath)
+                && File.Exists(CurrentPackOptions.OriginalFilePath)
             )
             {
-                using FileStream fs = File.OpenRead(_packOptions.OriginalFilePath);
+                using FileStream fs = File.OpenRead(CurrentPackOptions.OriginalFilePath);
                 using BinaryReader br = new(fs);
                 fs.Position = 16;
                 bw.Write(br.ReadBytes(260));

@@ -21,18 +21,18 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
     private const string Magic = "pack";
 
-    private AgsDATUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new AgsDATUnpackOptions();
+    private AgsDATUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     public override void Unpack(string filePath, string folderPath)
     {
         AgsScheme.AgsKey key = null;
         bool isXored =
-            _unpackOptions.SelectedFileMap != null
-            && _unpackOptions.Scheme.EncryptedArchives.Any(s =>
+            CurrentUnpackOptions.SelectedFileMap != null
+            && CurrentUnpackOptions.Scheme.EncryptedArchives.Any(s =>
                 StringComparer.OrdinalIgnoreCase.Equals(s, Path.GetFileName(filePath))
             )
-            && _unpackOptions.SelectedFileMap.TryGetValue(Path.GetFileName(filePath), out key);
+            && CurrentUnpackOptions.SelectedFileMap.TryGetValue(Path.GetFileName(filePath), out key);
         using FileStream fs = File.OpenRead(filePath);
         using BinaryReader br = new(fs);
         fs.Position = 4;

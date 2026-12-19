@@ -19,8 +19,8 @@ internal class PCK : ArcFormat, IUnpackConfigurable
     public override string Name => "PCK";
     public override string Description => "Siglus Engine Scene.pck Archive";
 
-    private SiglusPCKUnpackOptions _unpackOptions;
-    public virtual ArcOptions UnpackOptions => _unpackOptions ??= new SiglusPCKUnpackOptions();
+    protected SiglusPCKUnpackOptions CurrentUnpackOptions => field ??= new();
+    public virtual ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class ScenePckHeader
     {
@@ -90,9 +90,9 @@ internal class PCK : ArcFormat, IUnpackConfigurable
 
         byte[] key = header.UseExtraKey
             ? (
-                _unpackOptions.TryEachKey
-                    ? TryAllSchemes(entries[0], 0, _unpackOptions)
-                    : _unpackOptions.Key
+                CurrentUnpackOptions.TryEachKey
+                    ? TryAllSchemes(entries[0], 0, CurrentUnpackOptions)
+                    : CurrentUnpackOptions.Key
             )
             : null;
         foreach (ScenePckEntry entry in entries)

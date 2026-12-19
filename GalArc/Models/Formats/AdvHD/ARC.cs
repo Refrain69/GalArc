@@ -18,11 +18,11 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "AdvHD Archive";
     public override bool CanWrite => true;
 
-    private AdvHDARCUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new AdvHDARCUnpackOptions();
+    private AdvHDARCUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private AdvHDARCPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new AdvHDARCPackOptions();
+    private AdvHDARCPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly string[] EncryptedFileExtV1 = ["wsc", "scr"];
     private readonly string[] EncryptedFileExtV2 = ["ws2", "json"];
@@ -76,7 +76,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 index.Path = Path.Combine(folderPath, index.Name);
                 fs.Seek(index.Offset, SeekOrigin.Begin);
                 byte[] buffer = br.ReadBytes((int)index.Size);
-                if (_unpackOptions.DecryptScripts && IsScriptFile(Path.GetExtension(index.Path), 1))
+                if (CurrentUnpackOptions.DecryptScripts && IsScriptFile(Path.GetExtension(index.Path), 1))
                 {
                     Logger.Debug(MsgStrings.Decrypting, index.Name);
                     DecryptScript(buffer);
@@ -131,7 +131,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
                     (uint)(4 + (12 * header.TypeCount) + (21 * header.FileCountAll) + msdata.Length)
                 );
                 byte[] buffer = File.ReadAllBytes(file.FullName);
-                if (_packOptions.EncryptScripts && IsScriptFile(exts[i], 1))
+                if (CurrentPackOptions.EncryptScripts && IsScriptFile(exts[i], 1))
                 {
                     Logger.Debug(MsgStrings.Encrypting, file.Name);
                     EncryptScript(buffer);
@@ -183,7 +183,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (Entry entry in l)
         {
             byte[] buffer = br1.ReadBytes((int)entry.Size);
-            if (_unpackOptions.DecryptScripts && IsScriptFile(Path.GetExtension(entry.Path), 2))
+            if (CurrentUnpackOptions.DecryptScripts && IsScriptFile(Path.GetExtension(entry.Path), 2))
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
                 DecryptScript(buffer);
@@ -236,7 +236,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (FileInfo file in files)
         {
             byte[] buffer = File.ReadAllBytes(file.FullName);
-            if (_packOptions.EncryptScripts && IsScriptFile(file.Extension, 2))
+            if (CurrentPackOptions.EncryptScripts && IsScriptFile(file.Extension, 2))
             {
                 Logger.Debug(MsgStrings.Encrypting, file.Name);
                 EncryptScript(buffer);
@@ -268,7 +268,7 @@ internal class ARC : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        switch (_packOptions.Version)
+        switch (CurrentPackOptions.Version)
         {
             case 1:
                 PackV1(folderPath, filePath);

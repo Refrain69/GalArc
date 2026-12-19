@@ -19,11 +19,11 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Artemis Archive";
     public override bool CanWrite => true;
 
-    private ArtemisPFSUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new ArtemisPFSUnpackOptions();
+    private ArtemisPFSUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private ArtemisPFSPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new ArtemisPFSPackOptions();
+    private ArtemisPFSPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private class Header
     {
@@ -73,7 +73,7 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             key = SHA1.HashData(br.ReadBytes((int)header.IndexSize));
             fs.Position = 11;
         }
-        Encoding encoding = _unpackOptions.Encoding;
+        Encoding encoding = CurrentUnpackOptions.Encoding;
         // read index and save files
         for (int i = 0; i < header.FileCount; i++)
         {
@@ -116,11 +116,11 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override void Pack(string folderPath, string filePath)
     {
         //init
-        Header header = new() { Version = _packOptions.Version, PathLenSum = 0 };
+        Header header = new() { Version = CurrentPackOptions.Version, PathLenSum = 0 };
         List<PfsEntry> entries = [];
         string[] files = Directory.GetFiles(folderPath, "*", SearchOption.AllDirectories);
         string[] relativePaths = Utility.GetRelativePaths(files, folderPath);
-        Encoding encoding = _packOptions.Encoding;
+        Encoding encoding = CurrentPackOptions.Encoding;
         header.PathLenSum = Utility.GetLengthSum(relativePaths, encoding);
         header.FileCount = files.Length;
         ProgressManager.SetMax(header.FileCount);

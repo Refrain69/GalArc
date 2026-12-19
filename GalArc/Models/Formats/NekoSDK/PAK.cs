@@ -14,8 +14,8 @@ internal class PAK : ArcFormat, IPackConfigurable
     public override string Description => "NekoSDK PAK Archive";
     public override bool CanWrite => true;
 
-    private NekoSDKPAKPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new NekoSDKPAKPackOptions();
+    private NekoSDKPAKPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly string Magic = "NEKOPACK";
 

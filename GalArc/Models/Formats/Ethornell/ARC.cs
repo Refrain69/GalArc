@@ -15,8 +15,8 @@ internal class ARC : ArcFormat, IPackConfigurable
     public override string Description => "Ethornell/BGI Archive";
     public override bool CanWrite => true;
 
-    private EthornellARCPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new EthornellARCPackOptions();
+    private EthornellARCPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "PackFile    ";
     private const string Magic20 = "BURIKO ARC20";
@@ -63,18 +63,18 @@ internal class ARC : ArcFormat, IPackConfigurable
         FileInfo[] files = new DirectoryInfo(folderPath).GetFiles();
         using FileStream fw = File.Create(filePath);
         using BinaryWriter bw = new(fw);
-        string magic = _packOptions.Version == 1 ? Magic : Magic20;
+        string magic = CurrentPackOptions.Version == 1 ? Magic : Magic20;
         bw.Write(Encoding.ASCII.GetBytes(magic));
         bw.Write(files.Length);
         uint baseOffset = 0;
         foreach (FileInfo file in files)
         {
-            bw.WritePaddedString(file.Name, _packOptions.Version == 1 ? 0x10 : 0x60);
+            bw.WritePaddedString(file.Name, CurrentPackOptions.Version == 1 ? 0x10 : 0x60);
             bw.Write(baseOffset);
             uint size = (uint)file.Length;
             bw.Write(size);
             baseOffset += size;
-            bw.Write(new byte[_packOptions.Version == 1 ? 8 : 0x18]);
+            bw.Write(new byte[CurrentPackOptions.Version == 1 ? 8 : 0x18]);
         }
         foreach (FileInfo file in files)
         {

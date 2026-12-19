@@ -15,8 +15,8 @@ internal class YPF : ArcFormat, IUnpackConfigurable
     public override string Name => "YPF";
     public override string Description => "Yuris Archive";
 
-    private YurisYPFUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new YurisYPFUnpackOptions();
+    private YurisYPFUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class YpfEntry : PackedEntry
     {
@@ -182,7 +182,7 @@ internal class YPF : ArcFormat, IUnpackConfigurable
             }
             Directory.CreateDirectory(Path.GetDirectoryName(entry.Path));
             if (
-                _unpackOptions.DecryptScripts
+                CurrentUnpackOptions.DecryptScripts
                 && Path.GetExtension(entry.Path) == ".ybn"
                 && entry.Data.Length >= 4
                 && BitConverter.ToUInt32(entry.Data, 0) == 0x42545359

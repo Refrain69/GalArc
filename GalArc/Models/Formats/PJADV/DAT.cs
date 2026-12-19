@@ -18,11 +18,11 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "PJADV DAT Archive";
     public override bool CanWrite => true;
 
-    private PJADVDATUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new PJADVDATUnpackOptions();
+    private PJADVDATUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private PJADVDATPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new PJADVDATPackOptions();
+    private PJADVDATPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "GAMEDAT PAC";
     private readonly byte[] ScriptMagic = [0x95, 0x6b, 0x3c, 0x9d, 0x63];
@@ -74,7 +74,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
             fs.Position = entry.Offset;
             byte[] buffer = br.ReadBytes((int)entry.Size);
             if (
-                _unpackOptions.DecryptScripts
+                CurrentUnpackOptions.DecryptScripts
                 && entry.Name.Contains("textdata")
                 && buffer.Take(5).ToArray().SequenceEqual(ScriptMagic)
             )
@@ -93,8 +93,8 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
         using FileStream fs = File.Create(filePath);
         using BinaryWriter bw = new(fs);
         bw.Write(Encoding.ASCII.GetBytes(Magic));
-        int nameLength = _packOptions.Version == 1 ? 16 : 32;
-        bw.Write(_packOptions.Version == 1 ? (byte)'K' : (byte)'2');
+        int nameLength = CurrentPackOptions.Version == 1 ? 16 : 32;
+        bw.Write(CurrentPackOptions.Version == 1 ? (byte)'K' : (byte)'2');
         DirectoryInfo d = new(folderPath);
         FileInfo[] files = d.GetFiles();
 
@@ -126,7 +126,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             byte[] buffer = File.ReadAllBytes(entry.Path);
             if (
-                _packOptions.EncryptScripts
+                CurrentPackOptions.EncryptScripts
                 && entry.Name.Contains("textdata")
                 && buffer.Take(5).ToArray().SequenceEqual(ScriptMagic)
             )

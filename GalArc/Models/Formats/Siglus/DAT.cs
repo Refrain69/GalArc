@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using GalArc.Infrastructure.Progress;
-using GalArc.Models.Formats.Commons;
 using GalArc.Models.Utils;
 
 namespace GalArc.Models.Formats.Siglus;
@@ -11,9 +10,6 @@ internal class DAT : PCK
     public override string Name => "DAT";
     public override string Description => "Siglus Engine Gameexe.dat Archive";
     public override bool IsSingleFileArchive => true;
-
-    private SiglusPCKUnpackOptions _unpackOptions;
-    public override ArcOptions UnpackOptions => _unpackOptions ??= new SiglusPCKUnpackOptions();
 
     public override void Unpack(string input, string output)
     {
@@ -29,9 +25,9 @@ internal class DAT : PCK
         entry.Data = br.ReadBytes((int)br.BaseStream.Length - 8);
         byte[] key = flag
             ? (
-                _unpackOptions.TryEachKey
-                    ? TryAllSchemes(entry, 1, _unpackOptions)
-                    : _unpackOptions.Key
+                CurrentUnpackOptions.TryEachKey
+                    ? TryAllSchemes(entry, 1, CurrentUnpackOptions)
+                    : CurrentUnpackOptions.Key
             )
             : null;
 

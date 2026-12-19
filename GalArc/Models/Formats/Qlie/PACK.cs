@@ -21,11 +21,11 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Qlie Pack Archive";
     public override bool CanWrite => false;
 
-    private QliePACKUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new QliePACKUnpackOptions();
+    private QliePACKUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private QliePACKPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new QliePACKPackOptions();
+    private QliePACKPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly string HeaderMagicPattern = "^FilePackVer[0-9]\\.[0-9]$";
 
@@ -72,7 +72,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         int minor = qheader.Magic[13] - '0';
         int version = (major * 10) + minor;
         Logger.Info($"File Pack Version: {major}.{minor}");
-        byte[] game_key = _unpackOptions.Key;
+        byte[] game_key = CurrentUnpackOptions.Key;
         QlieEncryption qenc = QlieEncryption.Create(version, game_key);
         #endregion
 
@@ -103,7 +103,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 Logger.Info("Key magic failed to match. The archive may be corrupted.");
             }
             // Optional: save key
-            if (_unpackOptions.SaveKey && qkey.Key != null)
+            if (CurrentUnpackOptions.SaveKey && qkey.Key != null)
             {
                 File.WriteAllBytes(Path.Combine(output, "key.bin"), qkey.Key);
             }
@@ -111,7 +111,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         #endregion
 
         #region read hash
-        if (_unpackOptions.SaveHash)
+        if (CurrentUnpackOptions.SaveHash)
         {
             byte[] rawHashData = null;
             if (version >= 20)
@@ -240,14 +240,14 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override void Pack(string folderPath, string filePath)
     {
         const string magic_pattern = "FilePackVer{0}";
-        int hash_ver = _packOptions.HashVersion switch
+        int hash_ver = CurrentPackOptions.HashVersion switch
         {
             "1.2" => 12,
             "1.3" => 13,
             "1.4" => 14,
             _ => throw new InvalidVersionException(InvalidVersionType.NotSupported),
         };
-        int pack_ver = _packOptions.Version switch
+        int pack_ver = CurrentPackOptions.Version switch
         {
             "1.0" => 10,
             "2.0" => 20,
@@ -255,7 +255,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
             "3.1" => 31,
             _ => throw new InvalidVersionException(InvalidVersionType.NotSupported),
         };
-        QlieEncryption qenc = QlieEncryption.Create(_packOptions.Version);
+        QlieEncryption qenc = QlieEncryption.Create(CurrentPackOptions.Version);
         FileInfo[] files = new DirectoryInfo(folderPath).GetFiles("*", SearchOption.AllDirectories);
         using FileStream fw = File.Create(filePath);
         using BinaryWriter bw = new(fw);
@@ -304,7 +304,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         // Write header
         bw.Write(
             Encoding.ASCII.GetBytes(
-                string.Format(magic_pattern, _packOptions.Version).PadRight(16, '\0')
+                string.Format(magic_pattern, CurrentPackOptions.Version).PadRight(16, '\0')
             )
         );
         bw.Write(entries.Count);
@@ -334,10 +334,10 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
     private byte[] TryFindLocalKey(string input)
     {
         string folder = Path.GetDirectoryName(input);
-        if (!string.IsNullOrEmpty(_unpackOptions.FKeyPath))
+        if (!string.IsNullOrEmpty(CurrentUnpackOptions.FKeyPath))
         {
-            return File.Exists(_unpackOptions.FKeyPath)
-                ? File.ReadAllBytes(_unpackOptions.FKeyPath)
+            return File.Exists(CurrentUnpackOptions.FKeyPath)
+                ? File.ReadAllBytes(CurrentUnpackOptions.FKeyPath)
                 : throw new FileNotFoundException("Specified key.fkey not found.");
         }
         foreach (string p in KeyLocations)

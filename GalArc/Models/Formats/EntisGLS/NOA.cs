@@ -16,11 +16,11 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "EntisGLS Archive";
     public override bool CanWrite => true;
 
-    private EntisGLSNOAUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new EntisGLSNOAUnpackOptions();
+    private EntisGLSNOAUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private EntisGLSNOAPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new EntisGLSNOAPackOptions();
+    private EntisGLSNOAPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly byte[] Magic1 = Utility.HexStringToByteArray(
         "456e7469731a00000004000200000000"
@@ -110,7 +110,7 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         ProgressManager.SetMax(entry_header.FileCount);
         //List<EntisGLS_noa_timeStamp> l = new List<EntisGLS_noa_timeStamp>();
 
-        Encoding encoding = _unpackOptions.Encoding;
+        Encoding encoding = CurrentUnpackOptions.Encoding;
         long pos;
         for (int i = 0; i < entry_header.FileCount; i++)
         {
@@ -194,7 +194,7 @@ internal class NOA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         //    time = JsonSerializer.Deserialize<List<EntisGLS_noa_timeStamp>>(jsonStr);
         //}
 
-        Encoding encoding = _packOptions.Encoding;
+        Encoding encoding = CurrentPackOptions.Encoding;
         //header
         bw.Write(Magic1);
         bw.Write(Magic2);

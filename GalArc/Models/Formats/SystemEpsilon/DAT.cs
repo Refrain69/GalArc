@@ -16,13 +16,6 @@ internal class DAT : IGA
     public override string Description => "SYSTEM-ε DAT Archive";
     public override bool CanWrite => true;
 
-    private InnocentGreyIGAUnpackOptions _unpackOptions;
-    public override ArcOptions UnpackOptions =>
-        _unpackOptions ??= new InnocentGreyIGAUnpackOptions();
-
-    private InnocentGreyIGAPackOptions _packOptions;
-    public override ArcOptions PackOptions => _packOptions ??= new InnocentGreyIGAPackOptions();
-
     private const string Magic = "PACKDAT.";
 
     private class DatEntry : PackedEntry
@@ -64,7 +57,7 @@ internal class DAT : IGA
             {
                 data = Decompress(data, (int)entry.UnpackedSize, entry.BwtIndex);
             }
-            if (_unpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s")
+            if (CurrentUnpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s")
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
                 for (int i = 0; i < data.Length; i++)
@@ -168,7 +161,7 @@ internal class DAT : IGA
         foreach (FileInfo file in files)
         {
             byte[] data = File.ReadAllBytes(file.FullName);
-            if (_packOptions.EncryptScripts && file.Extension == ".s")
+            if (CurrentPackOptions.EncryptScripts && file.Extension == ".s")
             {
                 Logger.Debug(MsgStrings.Encrypting, file.Name);
                 for (int i = 0; i < data.Length; i++)

@@ -16,12 +16,11 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "InnocentGrey/Noesis Archive";
     public override bool CanWrite => true;
 
-    private InnocentGreyIGAUnpackOptions _unpackOptions;
-    public virtual ArcOptions UnpackOptions =>
-        _unpackOptions ??= new InnocentGreyIGAUnpackOptions();
+    protected InnocentGreyIGAUnpackOptions CurrentUnpackOptions => field ??= new();
+    public virtual ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private InnocentGreyIGAPackOptions _packOptions;
-    public virtual ArcOptions PackOptions => _packOptions ??= new InnocentGreyIGAPackOptions();
+    protected InnocentGreyIGAPackOptions CurrentPackOptions => field ??= new();
+    public virtual ArcOptions PackOptions => CurrentPackOptions;
 
     private const string Magic = "IGA0";
 
@@ -79,7 +78,7 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
             byte[] buffer = new byte[entry.Size];
             br.Read(buffer, 0, (int)entry.Size);
             int key =
-                _unpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
+                CurrentUnpackOptions.DecryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
             if (key != 0)
             {
                 Logger.Debug(MsgStrings.Decrypting, entry.Name);
@@ -146,7 +145,7 @@ internal class IGA : ArcFormat, IUnpackConfigurable, IPackConfigurable
         {
             byte[] buffer = File.ReadAllBytes(Path.Combine(folderPath, entry.Name));
             int key =
-                _packOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
+                CurrentPackOptions.EncryptScripts && Path.GetExtension(entry.Name) == ".s" ? 0xFF : 0;
             if (key != 0)
             {
                 Logger.Debug(MsgStrings.Encrypting, entry.Name);

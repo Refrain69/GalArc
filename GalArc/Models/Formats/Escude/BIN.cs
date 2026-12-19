@@ -16,8 +16,8 @@ internal class BIN : ArcFormat, IPackConfigurable
     public override string Description => "Escude Archive";
     public override bool CanWrite => true;
 
-    private EscudeBINPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new EscudeBINPackOptions();
+    private EscudeBINPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private const string MagicACPX = "ACPXPK01";
     private const string MagicESC1 = "ESC-ARC1";
@@ -63,8 +63,8 @@ internal class BIN : ArcFormat, IPackConfigurable
         FileInfo[] files = new DirectoryInfo(folderPath).GetFiles("*");
         using FileStream fw = File.Create(filePath);
         using BinaryWriter bw = new(fw);
-        bw.Write(Encoding.ASCII.GetBytes(_packOptions.Version));
-        using (IndexBuilder builder = new(files, _packOptions.Version))
+        bw.Write(Encoding.ASCII.GetBytes(CurrentPackOptions.Version));
+        using (IndexBuilder builder = new(files, CurrentPackOptions.Version))
         {
             bw.Write(builder.Build());
         }

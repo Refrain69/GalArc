@@ -18,11 +18,11 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "Softpal/Amusecraft Archive";
     public override bool CanWrite => true;
 
-    private SoftpalPACUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new SoftpalPACUnpackOptions();
+    private SoftpalPACUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private SoftpalPACPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new SoftpalPACPackOptions();
+    private SoftpalPACPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private readonly byte[] Magic = Utility.HexStringToByteArray("50414320");
 
@@ -65,7 +65,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (Entry entry in entries)
         {
             byte[] data = br.ReadBytes((int)entry.Size);
-            if (_unpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36) //'$'
+            if (CurrentUnpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36) //'$'
             {
                 try
                 {
@@ -104,7 +104,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             long pos = fs.Position;
             fs.Position = entry.Offset;
             byte[] data = br.ReadBytes((int)entry.Size);
-            if (_unpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36) //'$'
+            if (CurrentUnpackOptions.DecryptScripts && data.Length >= 16 && data[0] == 36) //'$'
             {
                 try
                 {
@@ -162,7 +162,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        if (_packOptions.Version == 1)
+        if (CurrentPackOptions.Version == 1)
         {
             PackV1(folderPath, filePath);
         }
@@ -205,7 +205,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (string str in files)
         {
             byte[] buffer = File.ReadAllBytes(str);
-            if (_packOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36) //'$'
+            if (CurrentPackOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36) //'$'
             {
                 try
                 {
@@ -262,7 +262,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         foreach (string str in files)
         {
             byte[] buffer = File.ReadAllBytes(str);
-            if (_packOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36) //'$'
+            if (CurrentPackOptions.EncryptScripts && buffer.Length >= 16 && buffer[0] == 36) //'$'
             {
                 try
                 {
@@ -279,7 +279,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             ProgressManager.Progress();
         }
         //end
-        if (_packOptions.ComputeChecksum)
+        if (CurrentPackOptions.ComputeChecksum)
         {
             uint checksum = 0;
             fw.Position = 0;

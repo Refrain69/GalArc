@@ -17,11 +17,11 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
     public override string Description => "NeXAS Archive";
     public override bool CanWrite => true;
 
-    private NeXASPACUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new NeXASPACUnpackOptions();
+    private NeXASPACUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
-    private NeXASPACPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new NeXASPACPackOptions();
+    private NeXASPACPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     internal enum Method
     {
@@ -139,7 +139,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         for (int i = 0; i < FileCount; i++)
         {
             PackedEntry entry = new();
-            entry.Name = _unpackOptions.Encoding.GetString(Reader.ReadBytes(64)).TrimEnd('\0');
+            entry.Name = CurrentUnpackOptions.Encoding.GetString(Reader.ReadBytes(64)).TrimEnd('\0');
             entry.Path = Path.Combine(FolderPath, entry.Name);
             entry.Offset = Reader.ReadUInt32();
             entry.UnpackedSize = Reader.ReadUInt32();
@@ -168,7 +168,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         for (int i = 0; i < FileCount; i++)
         {
             PackedEntry entry = new();
-            entry.Name = _unpackOptions.Encoding.GetString(ReaderIndex.ReadBytes(64)).TrimEnd('\0');
+            entry.Name = CurrentUnpackOptions.Encoding.GetString(ReaderIndex.ReadBytes(64)).TrimEnd('\0');
             entry.Path = Path.Combine(FolderPath, entry.Name);
             entry.Offset = ReaderIndex.ReadUInt32();
             entry.UnpackedSize = ReaderIndex.ReadUInt32();
@@ -228,10 +228,10 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         bw.Write(Encoding.ASCII.GetBytes(Magic));
         bw.Write('\0');
         bw.Write((uint)files.Length);
-        bw.Write((int)_packOptions.Method);
+        bw.Write((int)CurrentPackOptions.Method);
         int indexLength = 76 * files.Length;
         uint offset = (uint)fw.Position;
-        if (_packOptions.Version == 1)
+        if (CurrentPackOptions.Version == 1)
         {
             bw.BaseStream.Position += indexLength; // Reserve space for index
         }
@@ -248,7 +248,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             if (!entry.Name.HasAnyOfExtensions(NoCompressionExts))
             {
                 entry.UnpackedSize = (uint)data.Length;
-                switch (_packOptions.Method)
+                switch (CurrentPackOptions.Method)
                 {
                     case Method.Lzss:
                         data = LzssHelper.Compress(data);
@@ -273,7 +273,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
             data = null;
         }
 
-        Encoding encoding = _packOptions.Encoding;
+        Encoding encoding = CurrentPackOptions.Encoding;
         using MemoryStream index = new();
         using (BinaryWriter indexWriter = new(index))
         {
@@ -287,7 +287,7 @@ internal class PAC : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
 
         byte[] raw = index.ToArray();
-        if (_packOptions.Version == 2)
+        if (CurrentPackOptions.Version == 2)
         {
             byte[] packed = HuffmanHelper.Encode(raw);
             for (int i = 0; i < packed.Length; i++)

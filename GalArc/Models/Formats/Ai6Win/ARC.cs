@@ -15,8 +15,8 @@ internal class ARC : ArcFormat, IPackConfigurable
     public override string Description => "Ai6Win Archive";
     public override bool CanWrite => true;
 
-    private Ai6WinARCPackOptions _packOptions;
-    public ArcOptions PackOptions => _packOptions ??= new Ai6WinARCPackOptions();
+    private Ai6WinARCPackOptions CurrentPackOptions => field ??= new();
+    public ArcOptions PackOptions => CurrentPackOptions;
 
     private class ArcEntry : PackedEntry
     {
@@ -45,7 +45,7 @@ internal class ARC : ArcFormat, IPackConfigurable
 
     public override void Pack(string folderPath, string filePath)
     {
-        switch (_packOptions.Version)
+        switch (CurrentPackOptions.Version)
         {
             case 1:
                 PackV1(folderPath, filePath);
@@ -232,7 +232,7 @@ internal class ARC : ArcFormat, IPackConfigurable
             bw.Write(nameBuffer);
             uint unpackedSize = (uint)file.Length;
             byte[] data = File.ReadAllBytes(file.FullName);
-            if (_packOptions.CompressContents)
+            if (CurrentPackOptions.CompressContents)
             {
                 data = LzssHelper.Compress(data);
             }
@@ -274,7 +274,7 @@ internal class ARC : ArcFormat, IPackConfigurable
             bw.Write(nameBuf);
             uint unpackedSize = (uint)file.Length;
             byte[] data = File.ReadAllBytes(file.FullName);
-            if (_packOptions.CompressContents)
+            if (CurrentPackOptions.CompressContents)
             {
                 data = LzssHelper.Compress(data);
             }

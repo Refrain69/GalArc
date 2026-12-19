@@ -19,8 +19,8 @@ internal class DAT : ArcFormat, IUnpackConfigurable
     public override string Description =>
         "Seraph DAT Archive (ArchPac.dat, ScnPac.dat, Voice*.dat)";
 
-    private SeraphDATUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new SeraphDATUnpackOptions();
+    private SeraphDATUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class SeraphGroup
     {
@@ -48,7 +48,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable
             using BinaryReader br = new(fs);
             Indices.Clear();
             bool isGiven = false;
-            if (_unpackOptions.UseBrutalForce)
+            if (CurrentUnpackOptions.UseBrutalForce)
             {
                 Logger.Debug(MsgStrings.BrutalForcing);
                 AddIndex();
@@ -57,7 +57,7 @@ internal class DAT : ArcFormat, IUnpackConfigurable
             else
             {
                 isGiven = true;
-                Indices.Add(Convert.ToUInt32(_unpackOptions.IndexOffsetString, 16));
+                Indices.Add(Convert.ToUInt32(CurrentUnpackOptions.IndexOffsetString, 16));
             }
             TryReadIndexArchPac(br, isGiven);
             ExtractArchPac(br, folderPath);
@@ -347,9 +347,9 @@ internal class DAT : ArcFormat, IUnpackConfigurable
 
     private void AddIndex()
     {
-        if (_unpackOptions.Scheme?.KnownOffsets != null)
+        if (CurrentUnpackOptions.Scheme?.KnownOffsets != null)
         {
-            Indices.UnionWith(_unpackOptions.Scheme.KnownOffsets);
+            Indices.UnionWith(CurrentUnpackOptions.Scheme.KnownOffsets);
         }
     }
 

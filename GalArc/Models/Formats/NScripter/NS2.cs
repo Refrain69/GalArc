@@ -20,8 +20,8 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
     public override string Description => "NScripter NS2 Archive";
     public override bool CanWrite => true;
 
-    private NScripterNS2UnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new NScripterNS2UnpackOptions();
+    private NScripterNS2UnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     private class Ns2Entry : PackedEntry
     {
@@ -35,11 +35,11 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
         uint dataOffset = BitConverter.ToUInt32(data, 0);
         if (dataOffset > data.Length)
         {
-            if (string.IsNullOrEmpty(_unpackOptions.Key))
+            if (string.IsNullOrEmpty(CurrentUnpackOptions.Key))
             {
                 throw new InvalidArchiveException(MsgStrings.NeedDec);
             }
-            Ns2Decryptor decryptor = new(data, Encoding.ASCII.GetBytes(_unpackOptions.Key));
+            Ns2Decryptor decryptor = new(data, Encoding.ASCII.GetBytes(CurrentUnpackOptions.Key));
             decryptor.Decrypt();
         }
         using MemoryStream ms = new(data);

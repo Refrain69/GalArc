@@ -16,8 +16,8 @@ internal class PAK : ArcFormat, IUnpackConfigurable
     public override string Name => "PAK";
     public override string Description => "GsPack/GsWin Archive";
 
-    private GsPackPAKUnpackOptions _unpackOptions;
-    public ArcOptions UnpackOptions => _unpackOptions ??= new GsPackPAKUnpackOptions();
+    private GsPackPAKUnpackOptions CurrentUnpackOptions => field ??= new();
+    public ArcOptions UnpackOptions => CurrentUnpackOptions;
 
     protected static readonly Dictionary<string, string> NameExtensionPairs = new()
     {
@@ -126,7 +126,7 @@ internal class PAK : ArcFormat, IUnpackConfigurable
             {
                 Decrypt(data, entry.Name);
             }
-            if (_unpackOptions.DecryptScripts && ext == ".scw")
+            if (CurrentUnpackOptions.DecryptScripts && ext == ".scw")
             {
                 try
                 {
