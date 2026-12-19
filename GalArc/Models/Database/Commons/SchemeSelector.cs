@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -25,7 +26,13 @@ internal sealed record SchemeChoice<TKey>(
     TKey Key
 ) : SchemeChoice(Mode, Id, DisplayName);
 
-internal sealed partial class SchemeSelector<TKey> : ObservableObject
+internal interface ISchemeSelector : INotifyPropertyChanged
+{
+    IReadOnlyList<SchemeChoice> Choices { get; }
+    SchemeChoice SelectedChoice { get; set; }
+}
+
+internal sealed partial class SchemeSelector<TKey> : ObservableObject, ISchemeSelector
 {
     private readonly Func<IReadOnlyList<SchemeChoice<TKey>>> _builder;
 

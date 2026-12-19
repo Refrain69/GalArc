@@ -1,0 +1,11 @@
+using Avalonia.Controls;
+
+namespace GalArc.Models.Formats.Commons;
+
+public partial class VersionWidget : UserControl
+{
+    public VersionWidget()
+    {
+        InitializeComponent();
+    }
+}
