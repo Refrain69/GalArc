@@ -57,7 +57,7 @@ internal class DAT : ArcFormat
 
             foreach (Entry entry in entries)
             {
-                string safeName = Path.GetFileName(entry.Name);
+                string safeName = Path.GetFileName(entry.Name.NormalizePathSeparators());
                 string outputPath = Path.Combine(folderPath, safeName);
 
                 fs.Position = entry.Offset;

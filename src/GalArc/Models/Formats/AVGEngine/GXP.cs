@@ -82,7 +82,7 @@ internal class GXP : ArcFormat
             int nameLength = BitConverter.ToInt32(entry_data, 12) * 2;
             entry.Offset = (uint)(BitConverter.ToInt64(entry_data, 24) + baseOffset);
             entry.Name = Encoding.Unicode.GetString(entry_data, 32, nameLength);
-            entry.Path = Path.Combine(folderPath, entry.Name);
+            entry.Path = Path.Combine(folderPath, entry.Name.NormalizePathSeparators());
             entries.Add(entry);
         }
         ProgressManager.SetMax(fileCount);

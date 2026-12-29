@@ -62,7 +62,10 @@ internal class DATV2 : ArcFormat
                     );
                     NekoPackEntry entry = new()
                     {
-                        Path = Path.Combine(dirName, fileName),
+                        Path = Path.Combine(
+                            dirName.NormalizePathSeparators(),
+                            fileName.NormalizePathSeparators()
+                        ),
                         Offset = indexReader.ReadUInt32() + dataOffset,
                     };
                     entries.Add(entry);

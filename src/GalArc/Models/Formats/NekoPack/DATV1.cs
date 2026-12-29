@@ -41,7 +41,7 @@ internal class DATV1 : ArcFormat
             byte name_len = br.ReadByte();
             byte[] raw_name = br.ReadBytes(name_len);
             entry.Name = Decrypt(raw_name, name_len);
-            entry.Path = Path.Combine(output, entry.Name);
+            entry.Path = Path.Combine(output, entry.Name.NormalizePathSeparators());
             entry.Offset = br.ReadUInt32();
             entry.Size = br.ReadUInt32();
             entries.Add(entry);

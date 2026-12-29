@@ -155,8 +155,7 @@ internal class PACK : ArcFormat, IUnpackConfigurable, IPackConfigurable
                 entry.RawName = br.ReadBytes(length);
                 entry.Name = qenc.DecryptName(entry.RawName, length, (int)key); // use '\\' as separator
                 Logger.Debug($"Entry {i}: {entry.Name}");
-                entry.Path = Path.Combine(output, entry.Name)
-                    .Replace('\\', Path.DirectorySeparatorChar);
+                entry.Path = Path.Combine(output, entry.Name.NormalizePathSeparators());
                 entry.Offset = br.ReadInt64();
                 entry.Size = br.ReadUInt32();
                 entry.UnpackedSize = br.ReadUInt32();

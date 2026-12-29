@@ -118,7 +118,10 @@ internal class XP3 : ArcFormat, IPackConfigurable
                             entry.RelativePath = Encoding.Unicode.GetString(
                                 brIndex.ReadBytes(fileNameLen * 2)
                             );
-                            entry.FullPath = Path.Combine(folderPath, entry.RelativePath);
+                            entry.FullPath = Path.Combine(
+                                folderPath,
+                                entry.RelativePath.NormalizePathSeparators()
+                            );
                             brIndex.BaseStream.Position = secEnd;
                             break;
 

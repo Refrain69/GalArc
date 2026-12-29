@@ -74,7 +74,7 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
             uint nameLen = br.ReadUInt32() ^ keygen.Compute();
             byte[] nameBytes = br.ReadBytes((int)nameLen);
             string name = Encoding.UTF8.GetString(DecryptName(nameBytes, keygen));
-            string fullPath = Path.Combine(folderPath, name);
+            string fullPath = Path.Combine(folderPath, name.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
             uint size = br.ReadUInt32() ^ keygen.Compute();
             byte[] data = br.ReadBytes((int)size);
@@ -111,7 +111,9 @@ internal class RGSSAD : ArcFormat, IPackConfigurable
             uint nameLen = br.ReadUInt32() ^ key;
             string fullPath = Path.Combine(
                 folderPath,
-                Encoding.UTF8.GetString(DecryptName(br.ReadBytes((int)nameLen), key))
+                Encoding
+                    .UTF8.GetString(DecryptName(br.ReadBytes((int)nameLen), key))
+                    .NormalizePathSeparators()
             );
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
             long pos = fs.Position;

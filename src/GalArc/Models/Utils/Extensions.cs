@@ -15,6 +15,12 @@ internal static class StringExtensions
         return string.IsNullOrEmpty(str) || str.AsSpan().IndexOfAny(InvalidPathChars) != -1;
     }
 
+    public static string NormalizePathSeparators(this string path)
+    {
+        return path.Replace('\\', Path.DirectorySeparatorChar)
+            .Replace('/', Path.DirectorySeparatorChar);
+    }
+
     public static bool HasAnyOfExtensions(this string source, params string[] extensions)
     {
         ArgumentNullException.ThrowIfNull(source);

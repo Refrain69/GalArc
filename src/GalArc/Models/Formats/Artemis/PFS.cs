@@ -83,7 +83,7 @@ internal class PFS : ArcFormat, IUnpackConfigurable, IPackConfigurable
             {
                 throw new Exception(MsgStrings.ErrorContainsInvalid);
             }
-            entry.Path = Path.Combine(folderPath, name);
+            entry.Path = Path.Combine(folderPath, name.NormalizePathSeparators());
 
             br.ReadUInt32();
             if (header.Version == 2)

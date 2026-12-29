@@ -46,7 +46,7 @@ internal class PAK : ArcFormat, IPackConfigurable
             entry.RelativePath = ArcEncoding.Shift_JIS.GetString(
                 brEntry.ReadBytes((int)entry.PathLen)
             );
-            entry.Path = Path.Combine(folderPath, entry.RelativePath);
+            entry.Path = Path.Combine(folderPath, entry.RelativePath.NormalizePathSeparators());
 
             entry.Offset = brEntry.ReadUInt32() + (uint)dataOffset;
             entry.UnpackedSize = brEntry.ReadUInt32();

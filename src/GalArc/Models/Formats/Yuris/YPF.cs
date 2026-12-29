@@ -251,7 +251,7 @@ internal class YPF : ArcFormat, IUnpackConfigurable
             {
                 throw new Exception();
             }
-            entry.Path = Path.Combine(FolderPath, entry.Name);
+            entry.Path = Path.Combine(FolderPath, entry.Name.NormalizePathSeparators());
             br.BaseStream.Position++;
             entry.IsPacked = br.ReadByte() != 0;
             entry.UnpackedSize = br.ReadUInt32();

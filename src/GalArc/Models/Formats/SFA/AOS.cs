@@ -46,7 +46,7 @@ internal class AOS : ArcFormat, IUnpackConfigurable, IPackConfigurable
         }
         foreach (Entry entry in entries)
         {
-            string path = Path.Combine(folderPath, entry.Name);
+            string path = Path.Combine(folderPath, entry.Name.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             if (Path.GetExtension(path) == ".cmp")
                 path = Path.ChangeExtension(path, ".abm");

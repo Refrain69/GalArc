@@ -48,7 +48,7 @@ internal class DAT : ArcFormat
         foreach (PackedEntry entry in entries)
         {
             br.BaseStream.Position = entry.Offset;
-            string fileName = Path.Combine(folderPath, entry.Name);
+            string fileName = Path.Combine(folderPath, entry.Name.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(fileName));
             byte[] data = br.ReadBytes((int)entry.Size);
             if (entry.IsPacked)

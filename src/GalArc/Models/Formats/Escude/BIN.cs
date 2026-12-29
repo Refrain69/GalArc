@@ -50,7 +50,7 @@ internal class BIN : ArcFormat, IPackConfigurable
                 data = Decompress(raw, (int)entry.UnpackedSize);
                 raw = null;
             }
-            entry.Path = Path.Combine(folderPath, entry.Name);
+            entry.Path = Path.Combine(folderPath, entry.Name.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(entry.Path));
             File.WriteAllBytes(entry.Path, data);
             ProgressManager.Progress();

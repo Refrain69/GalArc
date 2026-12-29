@@ -110,7 +110,7 @@ internal partial class RPA : ArcFormat
                 Buffer.BlockCopy(data, 0, combined, entry.Prefix.Length, data.Length);
                 data = combined;
             }
-            string path = Path.Combine(output, entry.Name);
+            string path = Path.Combine(output, entry.Name.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, data);
             ProgressManager.Progress();

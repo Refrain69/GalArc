@@ -62,7 +62,10 @@ internal class NS2 : ArcFormat, IUnpackConfigurable
             {
                 Ns2Entry entry = new();
                 br.ReadByte(); //skip "
-                entry.Path = Path.Combine(folderPath, br.ReadCString(0x22));
+                entry.Path = Path.Combine(
+                    folderPath,
+                    br.ReadCString(0x22).NormalizePathSeparators()
+                );
                 entry.Size = br.ReadUInt32();
                 entries.Add(entry);
             }

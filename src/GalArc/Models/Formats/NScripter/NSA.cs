@@ -32,7 +32,7 @@ internal class NSA : ArcFormat
             uint unpackedSize = BigEndian.Convert(br.ReadUInt32());
             long pos = fs.Position;
             fs.Position = offset;
-            string fullPath = Path.Combine(folderPath, relativePath);
+            string fullPath = Path.Combine(folderPath, relativePath.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
             byte[] buffer = br.ReadBytes((int)packedSize);
             File.WriteAllBytes(fullPath, buffer);

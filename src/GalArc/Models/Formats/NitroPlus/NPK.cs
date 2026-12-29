@@ -111,7 +111,7 @@ internal class NPK : ArcFormat, IUnpackConfigurable, IPackConfigurable
         ProgressManager.SetMax(fileCount);
         foreach (NpkEntry entry in entries)
         {
-            string path = Path.Combine(folderPath, entry.Name);
+            string path = Path.Combine(folderPath, entry.Name.NormalizePathSeparators());
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             using FileStream fw = File.Create(path);
             foreach (NpkSegInfo seg in entry.Segs)
